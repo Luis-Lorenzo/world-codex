@@ -1,0 +1,54 @@
+/* =========================================================
+   WORLD CODEX — DESIGN TOKENS
+   Paleta oficial de fantasía medieval RPG (azules oscuros)
+   ========================================================= */
+
+:root {
+  /* Colores principales */
+  --bg-primary: #071426;
+  --bg-secondary: #0b1e35;
+  --surface-panel: #102b49;
+  --surface-interactive: #173c60;
+  --accent-blue: #3189c8;
+  --accent-glow: #75c8ff;
+  --text-primary: #e5edf7;
+  --text-secondary: #91a7be;
+  --border-color: #244565;
+
+  /* Derivados con opacidad para overlays y resplandores */
+  --border-glow: rgba(117, 200, 255, 0.72);
+  --border-subtle: rgba(36, 69, 101, 0.65);
+  --panel-glass: rgba(11, 30, 53, 0.86);
+  --panel-glass-strong: rgba(7, 20, 38, 0.94);
+  --glow-soft: 0 0 22px rgba(49, 137, 200, 0.28);
+  --glow-strong: 0 0 28px rgba(117, 200, 255, 0.34), 0 0 8px rgba(49, 137, 200, 0.45);
+  --shadow-deep: 0 14px 36px rgba(2, 8, 18, 0.65);
+
+  /* Estados de contenido */
+  --status-pending-bg: rgba(49, 137, 200, 0.12);
+  --status-pending-border: rgba(117, 200, 255, 0.35);
+  --status-pending-text: #75c8ff;
+  --status-wip-bg: rgba(217, 179, 94, 0.12);
+  --status-wip-border: rgba(217, 179, 94, 0.4);
+  --status-wip-text: #e6c677;
+  --status-done-bg: rgba(74, 198, 162, 0.12);
+  --status-done-border: rgba(74, 198, 162, 0.4);
+  --status-done-text: #7ee0c3;
+
+  /* Tipografía */
+  --font-display: 'Cinzel', 'Georgia', serif;
+  --font-serif: 'Cormorant Garamond', 'Georgia', serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Escala y layout */
+  --max-width: 1220px;
+  --header-height: 74px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Transiciones */
+  --transition-fast: 180ms ease;
+  --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
