@@ -114,13 +114,49 @@ export function LoreText({ text }) {
  * Maresmia, Dioses...) e inyecta enlaces interactivos con mini-banner flotante
  * en todas las menciones a Razas, Clases y Subclases sin alterar el formato original.
  */
-function enhanceHtmlWithLoreLinks(html) {
+/**
+ * Fusiona etiquetas inline adyacentes idénticas generadas por Word (p. ej.
+ * <strong>Unión Confederada de </strong><strong>Maresmia</strong>) para que
+ * nombres compuestos de países/razas puedan enlazarse completos.
+ */
+function mergeAdjacentInlineTags(root) {
+  const MERGEABLE = new Set(['STRONG', 'EM', 'B', 'I', 'SPAN']);
+  const walk = (el) => {
+    let child = el.firstChild;
+    while (child) {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child);
+        const next = child.nextSibling;
+        if (
+          next &&
+          next.nodeType === Node.ELEMENT_NODE &&
+          child.tagName === next.tagName &&
+          MERGEABLE.has(child.tagName) &&
+          child.className === next.className
+        ) {
+          while (next.firstChild) {
+            child.appendChild(next.firstChild);
+          }
+          next.remove();
+          continue;
+        }
+      }
+      child = child.nextSibling;
+    }
+  };
+  walk(root);
+  root.normalize();
+}
+
+function enhanceHtmlWithLoreLinks(html, currentSlug = null) {
   if (!html || typeof window === 'undefined') return html || '';
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
   const root = doc.body.firstElementChild;
   if (!root) return html;
+
+  mergeAdjacentInlineTags(root);
 
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const textNodes = [];
@@ -138,7 +174,7 @@ function enhanceHtmlWithLoreLinks(html) {
   }
 
   for (const textNode of textNodes) {
-    const segments = segmentLoreText(textNode.nodeValue);
+    const segments = segmentLoreText(textNode.nodeValue, currentSlug);
     if (segments.length === 1 && segments[0].type === 'text') continue;
 
     const frag = doc.createDocumentFragment();
@@ -163,12 +199,15 @@ function enhanceHtmlWithLoreLinks(html) {
   return root.innerHTML;
 }
 
-export function LoreRichHtml({ html, className = 'codex-prose' }) {
+export function LoreRichHtml({ html, className = 'codex-prose', currentSlug = null }) {
   const navigate = useNavigate();
   const containerRef = useRef(null);
   const [preview, setPreview] = useState(null);
 
-  const enhancedHtml = useMemo(() => enhanceHtmlWithLoreLinks(html), [html]);
+  const enhancedHtml = useMemo(
+    () => enhanceHtmlWithLoreLinks(html, currentSlug),
+    [html, currentSlug]
+  );
 
   useEffect(() => {
     const el = containerRef.current;

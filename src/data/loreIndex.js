@@ -1,5 +1,6 @@
 import { razasEntries } from './generated/razas.js';
 import { clasesEntries } from './generated/clases.js';
+import { mundoEntries } from './generated/mundo.js';
 
 /**
  * Índice de términos canónicos (Razas, Clases y Subclases) para auto-enlazar
@@ -20,12 +21,33 @@ const RAZA_ALIASES = {
     'semi–celestial',
     'semicelestial',
   ],
-  sma: ['sma–corp–empire', 'sma-corp-empire', 's.m.a', 'sma'],
+  sma: ['s.m.a', 'sma'],
   remanentes: ['remanentes', 'remanente'],
   titanes: ['titanes', 'titán', 'titan'],
   vigias: ['vigías', 'vigias', 'vigía', 'vigia'],
   espectro: ['espectros', 'espectro'],
   parasitos: ['parásitos urbanos', 'parásitos', 'parasitos', 'parásito', 'parasito'],
+};
+
+const MUNDO_ALIASES = {
+  northlands: ['northlands'],
+  'reinos-de-skylands': ['reinos de skylands', 'skylands'],
+  'imperio-sma': ['imperio sma', 'sma–corp–empire', 'sma-corp-empire', 'sma – corp – empire'],
+  primordia: ['primordia', 'midlands'],
+  'ciudades-unidas-de-conectia-cuc': [
+    'ciudades unidas de conectia (cuc)',
+    'ciudades unidas de conectia',
+    'conectia',
+    'cuc',
+  ],
+  'tribus-del-vortice': ['tribus del vórtice', 'tribus del vortice', 'vórtice', 'vortice'],
+  'union-confederada-de-maresmia': [
+    'unión confederada de maresmia',
+    'union confederada de maresmia',
+    'maresmia',
+  ],
+  westlands: ['westlands'],
+  eastlands: ['eastlands'],
 };
 
 const CLASE_ALIASES = {
@@ -81,6 +103,25 @@ function buildLoreIndex() {
       rawTerms.push(alias);
     }
   };
+
+  for (const m of mundoEntries) {
+    const aliases = MUNDO_ALIASES[m.slug];
+    if (!aliases) continue;
+    const id = `mundo:${m.slug}`;
+    entitiesById.set(id, {
+      id,
+      slug: m.slug,
+      kind: 'Región · Mundo',
+      title: m.title,
+      shortDescription: m.shortDescription,
+      image: m.banner || m.image,
+      to: `/categoria/mundo/${m.slug}`,
+      color: m.color || '#2E9E7A',
+      glow: m.glow || '#6EE7B7',
+      badge: m.status === 'pending' ? 'En preparación' : undefined,
+    });
+    aliases.forEach((a) => registerAlias(a, id));
+  }
 
   for (const r of razasEntries) {
     const id = `raza:${r.slug}`;
@@ -154,7 +195,7 @@ export const LORE_INDEX = buildLoreIndex();
  * Encuentra coincidencias sobre un texto original manteniendo sus tildes intactas.
  * Devuelve segmentos [{ type: 'text', value } | { type: 'ref', value, entity }].
  */
-export function segmentLoreText(text) {
+export function segmentLoreText(text, excludeSlug = null) {
   if (!text || typeof text !== 'string') return [{ type: 'text', value: text || '' }];
 
   // Mapa índice-por-índice entre texto original y versión sin tildes
@@ -191,6 +232,7 @@ export function segmentLoreText(text) {
     const entityId = aliasToId.get(match[0].toLowerCase());
     const entity = entityId ? entitiesById.get(entityId) : null;
     if (!entity) continue;
+    if (excludeSlug && entity.slug === excludeSlug) continue;
 
     const originalSlice = text.slice(origStart, origEnd);
     // Evitar falso positivo con el sustantivo común en minúscula "aspecto" (p. ej. "un aspecto avanzado")

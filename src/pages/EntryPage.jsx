@@ -252,7 +252,11 @@ export function EntryPage() {
             <article className="content-section codex-prose-wrap">
               {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
                 category.slug === 'mundo' ? (
-                  <LoreRichHtml html={contentHtml} className="codex-prose" />
+                  <LoreRichHtml
+                    html={contentHtml}
+                    className="codex-prose"
+                    currentSlug={entry.slug}
+                  />
                 ) : (
                   <div
                     className="codex-prose"
