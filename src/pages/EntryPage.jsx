@@ -1,29 +1,87 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Pencil, Eye, AlertTriangle } from 'lucide-react';
 import {
   getCategoryBySlug,
   getEntryBySlugs,
-  resolveRelatedEntries,
+  getSavedEntryHtml,
+  hasSavedOverride,
+  saveEntryHtml,
+  resetEntryHtml,
+  exportCodexBackup,
 } from '../data';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Banner } from '../components/Banner';
-import { ContentSection } from '../components/ContentSection';
-import { RelatedLinks } from '../components/RelatedLinks';
-import { StatusBadge } from '../components/StatusBadge';
+import { BookmarkBanner } from '../components/BookmarkBanner';
+import { RichTextEditor } from '../components/RichTextEditor';
+import { SubclassRune } from '../components/SubclassRune';
 
 export function EntryPage() {
-  const { categorySlug, entrySlug } = useParams();
+  const { categorySlug, entrySlug, subSlug } = useParams();
   const category = getCategoryBySlug(categorySlug);
-  const entry = getEntryBySlugs(categorySlug, entrySlug);
+  const parentEntry = getEntryBySlugs(categorySlug, entrySlug);
+  const subentry =
+    subSlug && parentEntry?.subentries
+      ? parentEntry.subentries.find((s) => s.slug === subSlug) || null
+      : null;
 
-  if (!category || !entry) {
+  const entry = subSlug ? subentry : parentEntry;
+  const storageSlug = subSlug ? `${entrySlug}/${subSlug}` : entrySlug;
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [contentHtml, setContentHtml] = useState('');
+  const [overrideActive, setOverrideActive] = useState(false);
+
+  useEffect(() => {
+    if (!entry) return;
+    const saved = getSavedEntryHtml(categorySlug, storageSlug);
+    setContentHtml(saved !== null ? saved : entry.contentHtml || '<p></p>');
+    setOverrideActive(hasSavedOverride(categorySlug, storageSlug));
+    setIsEditing(false);
+  }, [categorySlug, storageSlug, entry]);
+
+  // Teñir suavemente el fondo global con el color propio del banner pulsado
+  useEffect(() => {
+    const activeColor = entry?.nonPlayable
+      ? '#7C5DA8'
+      : entry?.color || parentEntry?.color;
+    const activeGlow = entry?.nonPlayable
+      ? '#C4A8F0'
+      : entry?.glow || parentEntry?.glow;
+    if (!activeColor) return undefined;
+
+    const body = document.body;
+    const prevBg = body.style.backgroundColor;
+    const prevImg = body.style.backgroundImage;
+
+    body.style.backgroundColor = `color-mix(in srgb, ${activeColor} 15%, #070d16)`;
+    body.style.backgroundImage = `
+      radial-gradient(ellipse 80% 45% at 50% -10%, color-mix(in srgb, ${activeGlow || activeColor} 18%, transparent), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 88% 22%, color-mix(in srgb, ${activeColor} 16%, transparent), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 12% 78%, color-mix(in srgb, ${activeColor} 12%, transparent), transparent 70%)
+    `;
+
+    return () => {
+      body.style.backgroundColor = prevBg;
+      body.style.backgroundImage = prevImg;
+    };
+  }, [entry, parentEntry]);
+
+  if (!category || !parentEntry || (subSlug && !subentry)) {
     return (
       <div className="container page-transition">
         <Breadcrumbs
           items={[
             ...(category
               ? [{ label: category.title, to: `/categoria/${category.slug}` }]
+              : []),
+            ...(parentEntry && subSlug
+              ? [
+                  {
+                    label: parentEntry.title,
+                    to: `/categoria/${category.slug}/${parentEntry.slug}`,
+                  },
+                ]
               : []),
             { label: 'Entrada no encontrada' },
           ]}
@@ -43,103 +101,223 @@ export function EntryPage() {
     );
   }
 
-  const sections =
-    entry.sections && entry.sections.length > 0
-      ? entry.sections
-      : (category.defaultSections || []).map((s) => ({ ...s, content: null }));
+  const handleSave = (nextHtml) => {
+    const ok = saveEntryHtml(categorySlug, storageSlug, nextHtml);
+    if (ok) {
+      setContentHtml(nextHtml);
+      setOverrideActive(true);
+    }
+    return ok;
+  };
 
-  const relatedEntries = resolveRelatedEntries(entry.related);
-  const metadataEntries = Object.entries(entry.metadata || {});
+  const handleReset = () => {
+    if (
+      !window.confirm(
+        '¿Restaurar el texto original extraído del Word? Se perderán tus cambios locales en esta entrada.'
+      )
+    ) {
+      return;
+    }
+    resetEntryHtml(categorySlug, storageSlug);
+    setContentHtml(entry.contentHtml || '<p></p>');
+    setOverrideActive(false);
+  };
+
+  const useSplitLayout = category.slug === 'clases' || Boolean(subentry);
+  const backTo = subentry
+    ? `/categoria/${category.slug}/${parentEntry.slug}`
+    : `/categoria/${category.slug}`;
+  const backLabel = subentry ? `Volver a ${parentEntry.title}` : `Volver a ${category.title}`;
+
+  const breadcrumbItems = [
+    { label: category.title, to: `/categoria/${category.slug}` },
+    ...(subentry
+      ? [
+          {
+            label: parentEntry.title,
+            to: `/categoria/${category.slug}/${parentEntry.slug}`,
+          },
+          { label: subentry.title },
+        ]
+      : [{ label: entry.title }]),
+  ];
 
   return (
-    <div className="container page-transition">
-      <Breadcrumbs
-        items={[
-          { label: category.title, to: `/categoria/${category.slug}` },
-          { label: entry.title },
-        ]}
-      />
+    <div
+      className="container page-transition"
+      style={{
+        '--cat-color': entry.color || parentEntry.color || category.color,
+        '--cat-glow': entry.glow || parentEntry.glow || category.glow,
+      }}
+    >
+      <Breadcrumbs items={breadcrumbItems} />
 
       <Banner
         title={entry.title}
         description={entry.shortDescription}
-        image={entry.banner || category.banner}
+        image={entry.banner || parentEntry.banner || category.banner}
         icon={category.icon}
-        tag={`${category.title} · ${category.entryLabel}`}
-        status={entry.status}
+        tag={
+          subentry
+            ? `${parentEntry.title} · Subespecie`
+            : entry.badge || (entry.group ? `${entry.group} · Subraza` : category.title)
+        }
         variant="hero"
         HeadingTag="h1"
       />
 
-      <div className="entry-layout">
-        <div className="entry-sections">
-          {sections.map((section) => (
-            <ContentSection
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              content={section.content}
-            />
-          ))}
-
-          <article id="enlaces-relacionados" className="content-section">
-            <div className="content-section-header">
-              <h2 className="content-section-title">Elementos relacionados</h2>
-            </div>
-            <RelatedLinks entries={relatedEntries} />
-          </article>
+      {entry.nonPlayable && (
+        <div className="notice-banner notice-banner--nonplayable" role="note">
+          <AlertTriangle size={18} aria-hidden="true" />
+          <span>
+            <strong>Lore no jugable (ambientación):</strong> esta entrada forma parte del
+            trasfondo del mundo y no está disponible como raza jugable.
+          </span>
         </div>
+      )}
 
-        <aside className="entry-sidebar" aria-label="Ficha e índice de navegación">
-          <div className="sidebar-card">
-            <h3 className="sidebar-card-title">Registro del Códice</h3>
-            <div className="sidebar-meta-list">
-              <div className="sidebar-meta-row">
-                <span className="sidebar-meta-label">Categoría</span>
-                <Link
-                  to={`/categoria/${category.slug}`}
-                  className="sidebar-meta-value breadcrumb-link"
-                >
-                  {category.shortTitle}
-                </Link>
-              </div>
-              <div className="sidebar-meta-row">
-                <span className="sidebar-meta-label">Estado</span>
-                <StatusBadge status={entry.status} />
-              </div>
-              {metadataEntries.map(([key, value]) => (
-                <div key={key} className="sidebar-meta-row">
-                  <span className="sidebar-meta-label">{key}</span>
-                  <span className="sidebar-meta-value">{value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="entry-toolbar">
+        <Link to={backTo} className="codex-button codex-button--sm">
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>{backLabel}</span>
+        </Link>
 
-          <nav className="sidebar-card" aria-label="Índice de secciones">
-            <h3 className="sidebar-card-title">Índice</h3>
-            <ul className="toc-list">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`} className="toc-link">
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="#enlaces-relacionados" className="toc-link">
-                  Elementos relacionados
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          <Link to={`/categoria/${category.slug}`} className="codex-button">
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Volver a {category.shortTitle}</span>
-          </Link>
-        </aside>
+        <div className="entry-mode-switch">
+          <button
+            type="button"
+            className={`codex-button codex-button--sm ${!isEditing ? 'codex-button--primary' : ''}`}
+            onClick={() => setIsEditing(false)}
+          >
+            <Eye size={15} aria-hidden="true" />
+            <span>Lectura</span>
+          </button>
+          <button
+            type="button"
+            className={`codex-button codex-button--sm ${isEditing ? 'codex-button--primary' : ''}`}
+            onClick={() => setIsEditing(true)}
+          >
+            <Pencil size={15} aria-hidden="true" />
+            <span>Editar</span>
+          </button>
+        </div>
       </div>
+
+      {isEditing ? (
+        <RichTextEditor
+          initialHtml={contentHtml}
+          onSave={handleSave}
+          onReset={handleReset}
+          onExport={exportCodexBackup}
+          hasOverride={overrideActive}
+        />
+      ) : (
+        <>
+          {useSplitLayout ? (
+            <article className="content-section class-split-card">
+              <div className="class-split-text codex-prose">
+                {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: contentHtml.replace(/<p>\s*<img[^>]*>\s*<\/p>/gi, ''),
+                    }}
+                  />
+                ) : (
+                  <div className="pending-placeholder">
+                    <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>
+                  </div>
+                )}
+              </div>
+
+              {(entry.image || entry.banner) && (
+                <figure className="class-split-media">
+                  <img
+                    src={entry.image || entry.banner}
+                    alt={entry.title}
+                    className="class-split-img"
+                  />
+                </figure>
+              )}
+            </article>
+          ) : (
+            <article className="content-section codex-prose-wrap">
+              {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
+                <div
+                  className="codex-prose"
+                  dangerouslySetInnerHTML={{ __html: contentHtml }}
+                />
+              ) : (
+                <div className="pending-placeholder">
+                  <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>
+                </div>
+              )}
+            </article>
+          )}
+
+          {/* Banners verticales clickables de subespecies (p. ej. Semi-Bestias) */}
+          {!subentry && parentEntry.subentries && parentEntry.subentries.length > 0 && (
+            <section className="subclasses-section" aria-label="Subespecies">
+              <div className="codex-divider" aria-hidden="true">
+                <span className="codex-divider-gem" />
+              </div>
+              <div className="section-header-bar section-header-bar--centered">
+                <h2 className="section-heading category-subgroup-title">Subespecies</h2>
+              </div>
+              <div className="bookmarks-grid bookmarks-grid--subentries-row">
+                {parentEntry.subentries.map((sub) => (
+                  <BookmarkBanner
+                    key={sub.slug}
+                    variant="entry"
+                    to={`/categoria/${category.slug}/${parentEntry.slug}/${sub.slug}`}
+                    title={sub.title}
+                    image={sub.banner}
+                    color={sub.color}
+                    glow={sub.glow}
+                    tint={sub.tint}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Columnas verticales de subclases (Clases) */}
+          {!subentry && entry.subclasses && entry.subclasses.length > 0 && (
+            <section className="subclasses-section" aria-label="Subclases">
+              <div className="codex-divider" aria-hidden="true">
+                <span className="codex-divider-gem" />
+              </div>
+              <div className="section-header-bar">
+                <h2 className="section-heading category-subgroup-title">Subclases</h2>
+                <span className="section-count">
+                  {entry.subclasses.length}{' '}
+                  {entry.subclasses.length === 1 ? 'subclase' : 'subclases'}
+                </span>
+              </div>
+              <div className="subclasses-grid">
+                {entry.subclasses.map((sub) => (
+                  <article
+                    key={sub.name}
+                    className="subclass-card"
+                    style={{
+                      '--sub-color': sub.color,
+                      '--sub-glow': sub.glow,
+                    }}
+                  >
+                    <header className="subclass-card-header">
+                      <SubclassRune name={sub.name} size={30} />
+                      <h3 className="subclass-card-title">{sub.name}</h3>
+                    </header>
+                    <div className="subclass-card-divider" aria-hidden="true" />
+                    <div
+                      className="codex-prose subclass-card-body"
+                      dangerouslySetInnerHTML={{ __html: sub.html }}
+                    />
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
     </div>
   );
 }

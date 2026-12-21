@@ -10,6 +10,7 @@ import {
   Sparkles,
   User,
   Compass,
+  Globe,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -23,6 +24,7 @@ const ICON_MAP = {
   Sparkles,
   User,
   Compass,
+  Globe,
 };
 
 export function CodexIcon({ name, size = 18, className = '' }) {

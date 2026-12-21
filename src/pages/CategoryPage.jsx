@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { getCategoryBySlug, getEntriesByCategory } from '../data';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { Banner } from '../components/Banner';
+import { BookmarkBanner } from '../components/BookmarkBanner';
 
 export function CategoryPage() {
   const { categorySlug } = useParams();
@@ -26,70 +26,108 @@ export function CategoryPage() {
   }
 
   const entries = getEntriesByCategory(category.slug);
+  const isClases = category.slug === 'clases';
+
+  // Separar entradas principales de subgrupos (por ejemplo, subrazas de Mutantes)
+  const mainEntries = entries.filter((e) => !e.group);
+  const groupedMap = entries.reduce((acc, entry) => {
+    if (!entry.group) return acc;
+    if (!acc[entry.group]) acc[entry.group] = [];
+    acc[entry.group].push(entry);
+    return acc;
+  }, {});
+  const groups = Object.entries(groupedMap);
 
   return (
-    <div className="container page-transition">
+    <div
+      className="container container--showcase page-transition"
+      style={{
+        '--cat-color': category.color,
+        '--cat-glow': category.glow,
+      }}
+    >
       <Breadcrumbs items={[{ label: category.title }]} />
 
-      <Banner
-        title={category.title}
-        description={category.description}
-        image={category.banner}
-        icon={category.icon}
-        tag="Categoría principal"
-        variant="hero"
-        HeadingTag="h1"
-      />
-
-      <div className="notice-banner" role="note">
-        <Info size={18} aria-hidden="true" />
-        <span>
-          Esta categoría contiene actualmente plantillas estructurales sin lore oficial
-          inventado. Añade o edita sus entradas en{' '}
-          <code>src/data/entries/</code> cuando quieras incorporar la información real de tu
-          campaña.
-        </span>
-      </div>
-
-      <section aria-label={`Entradas en ${category.title}`}>
-        <div className="section-header-bar">
-          <h2 className="section-heading">Entradas y plantillas</h2>
-          <span className="section-count">
-            {entries.length === 1 ? '1 elemento' : `${entries.length} elementos`}
-          </span>
+      {entries.length === 0 ? (
+        <div className="empty-category-page">
+          <p className="empty-category-text">Esta sección está vacía por ahora.</p>
+          <Link to="/" className="codex-button">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Volver a la portada</span>
+          </Link>
         </div>
-
-        {entries.length === 0 ? (
-          <div className="empty-state">
-            <h3>Contenido pendiente</h3>
-            <p>
-              Todavía no se han añadido entradas a {category.title}. Puedes crear nuevas
-              entradas en su archivo de datos correspondiente.
-            </p>
-            <Link to="/" className="codex-button">
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>Explorar otras categorías</span>
-            </Link>
-          </div>
-        ) : (
-          <div className="banners-stack">
-            {entries.map((entry) => (
-              <Banner
+      ) : (
+        <section
+          aria-label={`Entradas en ${category.title}`}
+          className={`category-showcase ${isClases ? 'category-showcase--clases' : ''}`}
+        >
+          <div
+            className={`bookmarks-grid bookmarks-grid--entries ${
+              isClases ? 'bookmarks-grid--clases-row' : 'bookmarks-grid--centered-entries'
+            }`}
+          >
+            {mainEntries.map((entry) => (
+              <BookmarkBanner
                 key={entry.slug}
-                title={entry.title}
-                description={entry.shortDescription}
-                image={entry.banner || category.banner}
+                variant="entry"
                 to={`/categoria/${category.slug}/${entry.slug}`}
-                tag={category.entryLabel}
+                title={entry.title}
+                image={entry.banner || category.banner}
                 icon={category.icon}
-                status={entry.status}
-                variant="compact"
-                indicatorLabel="Ver ficha"
+                color={entry.nonPlayable ? '#7C5DA8' : entry.color || category.color}
+                glow={entry.nonPlayable ? '#C4A8F0' : entry.glow || category.glow}
+                tint={
+                  entry.nonPlayable
+                    ? 'rgba(64, 38, 102, 0.56)'
+                    : entry.tint || category.tint
+                }
+                badge={entry.nonPlayable ? entry.badge : undefined}
+                bgFit={entry.bgFit}
+                bgPosition={entry.bgPosition}
+                bgColor={entry.bgColor}
+                bgShiftX={entry.bgShiftX}
               />
             ))}
           </div>
-        )}
-      </section>
+
+          {groups.map(([groupName, groupEntries]) => (
+            <div key={groupName} className="category-subgroup">
+              <div className="codex-divider" aria-hidden="true">
+                <span className="codex-divider-gem" />
+              </div>
+              <div className="section-header-bar section-header-bar--centered">
+                <h2 className="section-heading category-subgroup-title">
+                  {groupName}
+                </h2>
+              </div>
+              <div className="bookmarks-grid bookmarks-grid--entries bookmarks-grid--centered-entries">
+                {groupEntries.map((entry) => (
+                  <BookmarkBanner
+                    key={entry.slug}
+                    variant="entry"
+                    to={`/categoria/${category.slug}/${entry.slug}`}
+                    title={entry.title}
+                    image={entry.banner || category.banner}
+                    icon={category.icon}
+                    color={entry.nonPlayable ? '#7C5DA8' : entry.color || category.color}
+                    glow={entry.nonPlayable ? '#C4A8F0' : entry.glow || category.glow}
+                    tint={
+                      entry.nonPlayable
+                        ? 'rgba(64, 38, 102, 0.56)'
+                        : entry.tint || category.tint
+                    }
+                    badge={entry.nonPlayable ? entry.badge : undefined}
+                    bgFit={entry.bgFit}
+                    bgPosition={entry.bgPosition}
+                    bgColor={entry.bgColor}
+                    bgShiftX={entry.bgShiftX}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

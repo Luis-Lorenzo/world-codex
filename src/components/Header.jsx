@@ -5,7 +5,7 @@ import { CATEGORIES } from '../data';
 import { SearchBar } from './SearchBar';
 import { CodexIcon } from './CodexIcon';
 
-const QUICK_NAV = CATEGORIES.slice(0, 5);
+const QUICK_NAV = CATEGORIES;
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);

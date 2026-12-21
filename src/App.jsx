@@ -15,6 +15,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/categoria/:categorySlug" element={<CategoryPage />} />
           <Route path="/categoria/:categorySlug/:entrySlug" element={<EntryPage />} />
+          <Route path="/categoria/:categorySlug/:entrySlug/:subSlug" element={<EntryPage />} />
           <Route path="/buscar" element={<SearchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
