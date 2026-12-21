@@ -1,0 +1,188 @@
+/* =========================================================
+   ENLACES CRUZADOS DE LORE + MINI-BANNER FLOTANTE EN HOVER
+   ========================================================= */
+
+.lore-ref {
+  position: relative;
+  display: inline;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--ref-glow, #f3d285) 88%, #ffffff 12%);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ref-glow, #f3d285) 68%, transparent);
+  padding: 0 2px 1px;
+  border-radius: 2px;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    text-shadow 180ms ease;
+}
+
+.lore-ref:hover,
+.lore-ref:focus-visible {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--ref-color, #c99a3e) 32%, transparent);
+  border-bottom-style: solid;
+  border-bottom-color: var(--ref-glow, #f3d285);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--ref-glow, #f3d285) 85%, transparent);
+  outline: none;
+}
+
+/* Mini-banner flotante (portal fixed posicionado justo arriba del término) */
+.lore-preview-portal {
+  position: fixed;
+  z-index: 9999;
+  width: 280px;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: lorePreviewIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lore-preview-portal--below {
+  transform: translate(-50%, 0%);
+}
+
+@keyframes lorePreviewIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 8px)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.lore-preview-card {
+  position: relative;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #060b16;
+  border: 1px solid color-mix(in srgb, var(--ref-glow, #f3d285) 62%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.88),
+    0 0 24px color-mix(in srgb, var(--ref-color, #c99a3e) 35%, transparent);
+}
+
+.lore-preview-banner {
+  position: relative;
+  height: 118px;
+  width: 100%;
+  overflow: hidden;
+  background: #081020;
+}
+
+.lore-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.lore-preview-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 20, 0.2) 0%,
+    rgba(6, 10, 20, 0.35) 55%,
+    rgba(6, 11, 22, 0.98) 100%
+  );
+}
+
+.lore-preview-top-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ref-glow, #f3d285) 50%,
+    transparent
+  );
+}
+
+.lore-preview-kind {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ref-glow, #f3d285);
+  background: rgba(5, 9, 18, 0.8);
+  border: 1px solid color-mix(in srgb, var(--ref-glow, #f3d285) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.lore-preview-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f4e6ff;
+  background: rgba(24, 10, 22, 0.86);
+  border: 1px solid rgba(196, 168, 240, 0.5);
+}
+
+.lore-preview-body {
+  padding: 0.55rem 0.85rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.lore-preview-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f7f4ec;
+}
+
+.lore-preview-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: rgba(214, 224, 236, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lore-preview-cta {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ref-glow, #f3d285);
+}
+
+/* Flechita inferior centrada */
+.lore-preview-arrow {
+  width: 10px;
+  height: 10px;
+  margin: -5px auto 0;
+  transform: rotate(45deg);
+  background: #060b16;
+  border-right: 1px solid color-mix(in srgb, var(--ref-glow, #f3d285) 62%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ref-glow, #f3d285) 62%, transparent);
+}

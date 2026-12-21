@@ -1,0 +1,588 @@
+/* =========================================================
+   PORTADA FULL-BLEED — ESTILO EDITORIAL FANTASÍA AAA
+   (Inspiración D&D Beyond / Critical Role / BG3)
+   ========================================================= */
+
+.main-content--home {
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-fullbleed {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #040811;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Sutil franja dorada superior bajo la navbar */
+.home-fullbleed::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(214, 180, 114, 0.45) 25%,
+    rgba(244, 219, 166, 0.72) 50%,
+    rgba(214, 180, 114, 0.45) 75%,
+    transparent 100%
+  );
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* ---------- ARENA DE 4 MONOLITOS A PANTALLA COMPLETA ---------- */
+.codex-monoliths {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: calc(100vh - var(--header-height));
+  min-height: 620px;
+  max-height: 1080px;
+  position: relative;
+  overflow: hidden;
+  background: #030710;
+}
+
+/* Cuando uno entra en foco/hover, los vecinos ceden espacio y bajan intensidad */
+.codex-monoliths:hover .monolith:not(:hover):not(:focus-visible) {
+  flex: 0.78;
+  filter: brightness(0.54) saturate(0.68)
+    drop-shadow(-12px 0 22px rgba(0, 0, 0, 0.85))
+    drop-shadow(12px 0 22px rgba(0, 0, 0, 0.85));
+}
+
+.monolith {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  transition:
+    flex 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Sombra proyectada lateralmente sobre los paneles adyacentes */
+  filter: drop-shadow(-14px 0 24px rgba(0, 0, 0, 0.86))
+    drop-shadow(14px 0 24px rgba(0, 0, 0, 0.86));
+}
+
+/* Solapamiento real en los ejes verticales (se muerden ~38px entre sí) */
+.monolith + .monolith {
+  margin-left: clamp(-46px, -2.8vw, -24px);
+}
+
+/*
+ * Ejes PREDOMINANTEMENTE PERPENDICULARES (verticales) con fracturas
+ * sutiles, incisivas y asimétricas en los bordes para que parezca que
+ * cada panel muerde y empuja el borde del vecino sin parecer un zigzag.
+ */
+.monolith--1 {
+  z-index: 3;
+  --seam-clip: polygon(
+    0% 0%,
+    98.2% 0%,
+    96.4% 19%,
+    99.6% 36%,
+    97.1% 57%,
+    99.4% 78%,
+    97.4% 100%,
+    0% 100%
+  );
+}
+
+.monolith--2 {
+  z-index: 4;
+  --seam-clip: polygon(
+    2.4% 0%,
+    98.4% 0%,
+    99.8% 24%,
+    96.8% 46%,
+    99.4% 69%,
+    96.6% 88%,
+    98.6% 100%,
+    1.6% 100%,
+    3.4% 79%,
+    0.8% 58%,
+    3.1% 35%,
+    0.6% 17%
+  );
+}
+
+.monolith--3 {
+  z-index: 3;
+  --seam-clip: polygon(
+    2.2% 0%,
+    97.8% 0%,
+    99.6% 21%,
+    96.8% 43%,
+    99.5% 65%,
+    96.9% 86%,
+    98.4% 100%,
+    2.1% 100%,
+    0.6% 82%,
+    3.2% 61%,
+    0.9% 39%,
+    3.3% 18%
+  );
+}
+
+.monolith--4 {
+  z-index: 4;
+  --seam-clip: polygon(
+    2.6% 0%,
+    100% 0%,
+    100% 100%,
+    1.8% 100%,
+    3.5% 76%,
+    0.7% 54%,
+    3.2% 31%,
+    0.8% 13%
+  );
+}
+
+/* Hover dominante: conquista espacio y proyecta energía en los bordes */
+.monolith:hover,
+.monolith:focus-visible {
+  flex: 1.82;
+  z-index: 24 !important;
+  filter: drop-shadow(-20px 0 34px rgba(0, 0, 0, 0.94))
+    drop-shadow(20px 0 34px rgba(0, 0, 0, 0.94))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--m-glow, #75c8ff) 42%, transparent));
+}
+
+/* Marco metálico/luminoso de 1.5px que sigue el corte perpendicular fracturado */
+.monolith-frame-outer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  clip-path: var(--seam-clip);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-glow, #75c8ff) 55%, rgba(236, 212, 162, 0.5)) 0%,
+    color-mix(in srgb, var(--m-color, #3189c8) 72%, #0a101b) 48%,
+    color-mix(in srgb, var(--m-glow, #75c8ff) 32%, #04070e) 100%
+  );
+  transition: background 420ms ease;
+}
+
+.monolith--1 .monolith-frame-outer {
+  padding-left: 0;
+}
+
+.monolith--4 .monolith-frame-outer {
+  padding-right: 0;
+}
+
+.monolith:hover .monolith-frame-outer,
+.monolith:focus-visible .monolith-frame-outer {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-glow, #75c8ff) 92%, #fff5dc 18%) 0%,
+    var(--m-glow, #75c8ff) 50%,
+    color-mix(in srgb, var(--m-color, #3189c8) 85%, #000000) 100%
+  );
+}
+
+/* Lienzo interior recortado exactamente con la misma silueta */
+.monolith-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: var(--seam-clip);
+  background: #050a14;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Ilustración principal a sangre */
+.monolith-art {
+  position: absolute;
+  inset: -3%;
+  background-size: cover;
+  background-position: center 44%;
+  background-repeat: no-repeat;
+  filter: brightness(0.78) saturate(0.92) contrast(1.06);
+  transform: scale(1.03);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 540ms ease;
+}
+
+.monolith--1 .monolith-art {
+  background-position: center 56%;
+}
+
+.monolith--3 .monolith-art {
+  background-position: center 62%;
+}
+
+.monolith:hover .monolith-art,
+.monolith:focus-visible .monolith-art {
+  transform: scale(1.09);
+  filter: brightness(1.04) saturate(1.14) contrast(1.07);
+}
+
+/* Degradado editorial cinematográfico (deja respirar el arte arriba y asegura legibilidad abajo) */
+.monolith-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(4, 8, 16, 0.56) 0%,
+      rgba(4, 8, 16, 0.12) 22%,
+      rgba(4, 8, 16, 0.08) 46%,
+      color-mix(in srgb, var(--m-tint, rgba(16, 40, 72, 0.55)) 42%, rgba(4, 8, 16, 0.65)) 72%,
+      rgba(4, 7, 14, 0.94) 92%,
+      rgba(3, 6, 12, 0.98) 100%
+    );
+  transition: opacity 480ms ease;
+}
+
+.monolith:hover .monolith-atmosphere,
+.monolith:focus-visible .monolith-atmosphere {
+  opacity: 0.86;
+}
+
+/* Resplandor interior en los bordes verticales donde chocan los banners */
+.monolith-seam-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 18px 0 38px -18px color-mix(in srgb, var(--m-color, #3189c8) 48%, rgba(0, 0, 0, 0.9)),
+    inset -18px 0 38px -18px color-mix(in srgb, var(--m-color, #3189c8) 48%, rgba(0, 0, 0, 0.9)),
+    inset 0 -120px 90px -60px color-mix(in srgb, var(--m-color, #3189c8) 26%, transparent);
+  transition: box-shadow 480ms ease;
+}
+
+.monolith:hover .monolith-seam-glow,
+.monolith:focus-visible .monolith-seam-glow {
+  box-shadow:
+    inset 26px 0 46px -14px color-mix(in srgb, var(--m-glow, #75c8ff) 52%, transparent),
+    inset -26px 0 46px -14px color-mix(in srgb, var(--m-glow, #75c8ff) 52%, transparent),
+    inset 0 -140px 100px -50px color-mix(in srgb, var(--m-glow, #75c8ff) 32%, transparent);
+}
+
+/* Destello metálico editorial al entrar con el cursor */
+.monolith-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 26%,
+    color-mix(in srgb, var(--m-glow, #75c8ff) 18%, rgba(255, 248, 228, 0.14)) 49%,
+    transparent 70%
+  );
+  transform: translateX(-140%);
+}
+
+.monolith:hover .monolith-sheen,
+.monolith:focus-visible .monolith-sheen {
+  animation: monolithSheen 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes monolithSheen {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(140%);
+  }
+}
+
+/* Cabecera superior discreta (numeral romano + contador de entradas) */
+.monolith-top-crest {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1.35rem, 2.5vw, 2.4rem) 0;
+  opacity: 0.78;
+  transition: opacity 360ms ease, transform 360ms ease;
+}
+
+.monolith:hover .monolith-top-crest,
+.monolith:focus-visible .monolith-top-crest {
+  opacity: 1;
+}
+
+.monolith-roman {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3dfb6;
+  border: 1px solid rgba(235, 206, 146, 0.38);
+  background: rgba(5, 10, 18, 0.52);
+  backdrop-filter: blur(6px);
+  transform: rotate(45deg);
+  transition: border-color 360ms ease, background 360ms ease, box-shadow 360ms ease;
+}
+
+.monolith-roman {
+  /* Mantiene el texto recto dentro del rombo */
+  transform: none;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.monolith:hover .monolith-roman,
+.monolith:focus-visible .monolith-roman {
+  background: color-mix(in srgb, var(--m-color, #3189c8) 45%, rgba(5, 10, 18, 0.82));
+  color: #ffffff;
+}
+
+.monolith-count {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(233, 240, 248, 0.78);
+  padding: 0.28rem 0.7rem;
+  border-radius: 2px;
+  background: rgba(5, 10, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+}
+
+/* Bloque editorial inferior */
+.monolith-body {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem clamp(1.3rem, 2.4vw, 2.6rem) clamp(2.2rem, 5vh, 3.6rem);
+  gap: 0.55rem;
+}
+
+.monolith-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.35rem;
+  color: var(--m-glow, #75c8ff);
+  background: rgba(5, 10, 18, 0.72);
+  border: 1px solid color-mix(in srgb, var(--m-glow, #75c8ff) 52%, rgba(235, 206, 146, 0.35));
+  transform: rotate(45deg);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 360ms ease, box-shadow 360ms ease, background 360ms ease;
+}
+
+.monolith-emblem svg {
+  transform: rotate(-45deg);
+}
+
+.monolith:hover .monolith-emblem,
+.monolith:focus-visible .monolith-emblem {
+  transform: rotate(45deg) scale(1.1);
+  background: color-mix(in srgb, var(--m-color, #3189c8) 38%, rgba(5, 10, 18, 0.88));
+  border-color: var(--m-glow, #75c8ff);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.75),
+    0 0 22px color-mix(in srgb, var(--m-glow, #75c8ff) 50%, transparent);
+}
+
+.monolith-kicker {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--m-glow, #75c8ff) 85%, #f5dfb0 25%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.monolith-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.7vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f7f4ec;
+  text-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.96),
+    0 0 28px rgba(0, 0, 0, 0.65);
+  transition: letter-spacing 420ms cubic-bezier(0.22, 1, 0.36, 1), text-shadow 420ms ease;
+}
+
+.monolith:hover .monolith-title,
+.monolith:focus-visible .monolith-title {
+  letter-spacing: 0.21em;
+  text-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.98),
+    0 0 26px color-mix(in srgb, var(--m-glow, #75c8ff) 62%, transparent);
+}
+
+/* Filigrana divisoria dorada/coloreada */
+.monolith-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 96px;
+  margin: 0.2rem 0 0.3rem;
+  transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.monolith:hover .monolith-ornament,
+.monolith:focus-visible .monolith-ornament {
+  width: 175px;
+}
+
+.monolith-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--m-glow, #75c8ff) 70%, #e7cfa0 35%),
+    transparent
+  );
+}
+
+.monolith-ornament-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--m-glow, #75c8ff) 75%, #fff0cc);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--m-glow, #75c8ff) 75%, transparent);
+  flex-shrink: 0;
+}
+
+.monolith-desc {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.42;
+  color: rgba(236, 240, 246, 0.84);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+  opacity: 0.76;
+  transform: translateY(4px);
+  transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.monolith:hover .monolith-desc,
+.monolith:focus-visible .monolith-desc {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.monolith-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  padding: 0.5rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f7f3e8;
+  background: rgba(6, 12, 22, 0.72);
+  border: 1px solid color-mix(in srgb, var(--m-glow, #75c8ff) 60%, rgba(235, 206, 146, 0.4));
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 360ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.monolith:hover .monolith-action,
+.monolith:focus-visible .monolith-action {
+  opacity: 1;
+  transform: translateY(0);
+  background: color-mix(in srgb, var(--m-color, #3189c8) 38%, rgba(6, 12, 22, 0.9));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--m-glow, #75c8ff) 32%, transparent);
+}
+
+.monolith-action svg {
+  transition: transform 280ms ease;
+}
+
+.monolith:hover .monolith-action svg {
+  transform: translateX(3px);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1024px) {
+  .codex-monoliths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    min-height: calc(100vh - var(--header-height));
+    max-height: none;
+  }
+
+  .monolith + .monolith {
+    margin-left: 0;
+  }
+
+  .monolith {
+    min-height: 430px;
+    --seam-clip: inset(0) !important;
+  }
+
+  .monolith-frame-outer {
+    padding: 1px;
+  }
+
+  .codex-monoliths:hover .monolith:not(:hover):not(:focus-visible) {
+    flex: unset;
+    filter: brightness(0.75);
+  }
+}
+
+@media (max-width: 600px) {
+  .codex-monoliths {
+    grid-template-columns: 1fr;
+  }
+
+  .monolith {
+    min-height: 320px;
+  }
+
+  .monolith-action {
+    opacity: 1;
+    transform: none;
+  }
+}

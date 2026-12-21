@@ -17,6 +17,8 @@ import { RichTextEditor } from '../components/RichTextEditor';
 import { SubclassRune } from '../components/SubclassRune';
 import { EconomyView } from '../components/EconomyView';
 import { TimelineView } from '../components/TimelineView';
+import { ClassDetailView } from '../components/ClassDetailView';
+import { LoreRichHtml } from '../components/LoreRichText';
 
 export function EntryPage() {
   const { categorySlug, entrySlug, subSlug } = useParams();
@@ -216,6 +218,8 @@ export function EntryPage() {
         <EconomyView />
       ) : entry.customView === 'timeline' ? (
         <TimelineView />
+      ) : category.slug === 'clases' && !subentry ? (
+        <ClassDetailView entry={entry} contentHtml={contentHtml} />
       ) : (
         <>
           {useSplitLayout ? (
@@ -247,10 +251,14 @@ export function EntryPage() {
           ) : (
             <article className="content-section codex-prose-wrap">
               {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
-                <div
-                  className="codex-prose"
-                  dangerouslySetInnerHTML={{ __html: contentHtml }}
-                />
+                category.slug === 'mundo' ? (
+                  <LoreRichHtml html={contentHtml} className="codex-prose" />
+                ) : (
+                  <div
+                    className="codex-prose"
+                    dangerouslySetInnerHTML={{ __html: contentHtml }}
+                  />
+                )
               ) : (
                 <div className="pending-placeholder">
                   <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>

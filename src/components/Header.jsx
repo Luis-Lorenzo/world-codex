@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookMarked, Menu, X } from 'lucide-react';
+import { BookMarked, Menu, X, Sparkles } from 'lucide-react';
 import { CATEGORIES } from '../data';
 import { SearchBar } from './SearchBar';
 import { CodexIcon } from './CodexIcon';
+import '../styles/header.css';
 
 const QUICK_NAV = CATEGORIES;
+
+const DEFAULT_THEME = {
+  color: '#C99A3E',
+  glow: '#F3D285',
+};
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,11 +21,25 @@ export function Header() {
     setMenuOpen(false);
   }, [location.pathname, location.search]);
 
+  // Detectar la categoría activa (incluso dentro de fichas profundas) para teñir la barra
+  const activeCat = QUICK_NAV.find((cat) =>
+    location.pathname.startsWith(`/categoria/${cat.slug}`)
+  );
+  const headerTheme = activeCat
+    ? { color: activeCat.color, glow: activeCat.glow }
+    : DEFAULT_THEME;
+
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <Link to="/" className="brand-link" aria-label="Ir a la portada de World Codex">
-          <span className="brand-emblem">
+    <header
+      className="site-header"
+      style={{
+        '--hdr-color': headerTheme.color,
+        '--hdr-glow': headerTheme.glow,
+      }}
+    >
+      <div className="header-inner--pro">
+        <Link to="/" className="brand-link--pro" aria-label="Ir a la portada de World Codex">
+          <span className="brand-crest">
             <BookMarked size={18} aria-hidden="true" />
           </span>
           <span className="brand-text">
@@ -28,22 +48,39 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="header-nav" aria-label="Navegación principal">
-          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Portada
+        <nav className="header-nav--pro" aria-label="Navegación principal">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => `nav-tab ${isActive ? 'is-active' : ''}`}
+            style={{ '--tab-color': '#C99A3E', '--tab-glow': '#F3D285' }}
+          >
+            <span className="nav-tab-icon" aria-hidden="true">
+              <Sparkles size={14} />
+            </span>
+            <span>Portada</span>
+            <span className="nav-tab-rail" aria-hidden="true" />
+            <span className="nav-tab-gem" aria-hidden="true" />
           </NavLink>
+
           {QUICK_NAV.map((cat) => (
             <NavLink
               key={cat.slug}
               to={`/categoria/${cat.slug}`}
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              className={({ isActive }) => `nav-tab ${isActive ? 'is-active' : ''}`}
+              style={{ '--tab-color': cat.color, '--tab-glow': cat.glow }}
             >
-              {cat.shortTitle}
+              <span className="nav-tab-icon" aria-hidden="true">
+                <CodexIcon name={cat.icon} size={15} />
+              </span>
+              <span>{cat.shortTitle}</span>
+              <span className="nav-tab-rail" aria-hidden="true" />
+              <span className="nav-tab-gem" aria-hidden="true" />
             </NavLink>
           ))}
         </nav>
 
-        <div className="header-actions">
+        <div className="header-actions--pro">
           <SearchBar placeholder="Buscar en el códice..." />
           <button
             type="button"
@@ -65,7 +102,7 @@ export function Header() {
         <SearchBar placeholder="Buscar en el códice..." size="large" />
         <div className="mobile-drawer-links">
           <Link to="/" className="mobile-drawer-link">
-            <BookMarked size={16} aria-hidden="true" />
+            <Sparkles size={16} aria-hidden="true" />
             <span>Portada</span>
           </Link>
           {CATEGORIES.map((cat) => (

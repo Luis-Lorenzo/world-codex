@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { getCategoryBySlug, getEntriesByCategory } from '../data';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { BookmarkBanner } from '../components/BookmarkBanner';
+import { ClasesShowcase } from '../components/ClasesShowcase';
 
 export function CategoryPage() {
   const { categorySlug } = useParams();
@@ -27,6 +28,10 @@ export function CategoryPage() {
 
   const entries = getEntriesByCategory(category.slug);
   const isClases = category.slug === 'clases';
+
+  if (isClases && entries.length > 0) {
+    return <ClasesShowcase category={category} entries={entries} />;
+  }
 
   // Separar entradas principales de subgrupos (por ejemplo, subrazas de Mutantes)
   const mainEntries = entries.filter((e) => !e.group);

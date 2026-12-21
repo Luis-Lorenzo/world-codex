@@ -17,7 +17,6 @@ import {
   Scale,
   Package,
   User,
-  Info,
   Globe2,
 } from 'lucide-react';
 import {
@@ -30,6 +29,7 @@ import {
   ARMOR_GROUPS,
   REGIONAL_NOTES,
 } from '../data/economyData';
+import { LoreText } from './LoreRichText';
 import '../styles/economy.css';
 
 const SERVICE_ICONS = {
@@ -47,8 +47,7 @@ const SERVICE_ICONS = {
 };
 
 function formatCr(value) {
-  const rounded = Math.round(value);
-  return `${rounded.toLocaleString('es-ES')} Cr`;
+  return `${Math.round(value).toLocaleString('es-ES')} Cr`;
 }
 
 function formatRange(min, max, factor = 1) {
@@ -103,64 +102,66 @@ export function EconomyView() {
   const filteredWeapons = useMemo(() => filterEquipGroups(WEAPON_GROUPS), [query]);
   const filteredArmor = useMemo(() => filterEquipGroups(ARMOR_GROUPS), [query]);
 
+  const [primaryCurrency, ...otherCurrencies] = CURRENCIES;
+
   return (
-    <div className="economy-root">
-      {/* Simuladores globales de escala de mercado */}
-      <section className="economy-controls" aria-label="Filtros y multiplicadores de referencia">
-        <div className="economy-control-group">
-          <span className="economy-control-label">
-            <MapPin size={14} aria-hidden="true" />
+    <div className="ledger-root">
+      {/* Barra imperial de escala de precios */}
+      <section className="ledger-bar" aria-label="Escala de precios de referencia">
+        <div className="ledger-ctrl">
+          <span className="ledger-ctrl-label">
+            <MapPin size={13} aria-hidden="true" />
             Tamaño del Asentamiento
           </span>
-          <div className="economy-pill-row">
+          <div className="ledger-seg-group">
             {SETTLEMENT_SCALES.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                className={`economy-pill ${settlementId === s.id ? 'economy-pill--active' : ''}`}
+                className={`ledger-seg-btn ${settlementId === s.id ? 'ledger-seg-btn--active' : ''}`}
                 onClick={() => setSettlementId(s.id)}
               >
                 <span>{s.label}</span>
-                <span className="economy-pill-mult">{s.badge}</span>
+                <span className="ledger-seg-mult">{s.badge}</span>
               </button>
             ))}
           </div>
-          <p className="economy-control-hint">{settlement.description}</p>
+          <p className="ledger-ctrl-note">{settlement.description}</p>
         </div>
 
-        <div className="economy-control-group">
-          <span className="economy-control-label">
-            <Sparkles size={14} aria-hidden="true" />
-            Calidad del Equipo (Armas / Armaduras)
+        <div className="ledger-ctrl">
+          <span className="ledger-ctrl-label">
+            <Sparkles size={13} aria-hidden="true" />
+            Calidad de Forja (Armas y Armaduras)
           </span>
-          <div className="economy-pill-row">
+          <div className="ledger-seg-group">
             {QUALITY_TIERS.map((q) => (
               <button
                 key={q.id}
                 type="button"
-                className={`economy-pill ${qualityId === q.id ? 'economy-pill--active' : ''}`}
+                className={`ledger-seg-btn ${qualityId === q.id ? 'ledger-seg-btn--active' : ''}`}
                 onClick={() => setQualityId(q.id)}
               >
                 <span>{q.label}</span>
-                <span className="economy-pill-mult">{q.badge}</span>
+                <span className="ledger-seg-mult">{q.badge}</span>
               </button>
             ))}
           </div>
-          <p className="economy-control-hint">{quality.description}</p>
+          <p className="ledger-ctrl-note">{quality.description}</p>
         </div>
 
-        <div className="economy-control-group">
-          <label htmlFor="economy-search" className="economy-control-label">
-            <Search size={14} aria-hidden="true" />
-            Buscar en tablas
+        <div className="ledger-ctrl">
+          <label htmlFor="ledger-search" className="ledger-ctrl-label">
+            <Search size={13} aria-hidden="true" />
+            Filtrar registro
           </label>
-          <div className="economy-search-wrap">
-            <Search size={15} className="economy-search-icon" aria-hidden="true" />
+          <div className="ledger-search-box">
+            <Search size={15} className="ledger-search-icon" aria-hidden="true" />
             <input
-              id="economy-search"
+              id="ledger-search"
               type="search"
-              className="economy-search-input"
-              placeholder="Ej. Espada, Mitrilo, Transporte..."
+              className="ledger-search-input"
+              placeholder="Espada, Mitrilo, Transporte..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -170,131 +171,154 @@ export function EconomyView() {
               }}
             />
           </div>
-          <p className="economy-control-hint">
-            Mostrando referencia para <strong>{settlement.label} ({settlement.badge})</strong> ·{' '}
-            Calidad <strong>{quality.label} ({quality.badge})</strong>.
+          <p className="ledger-ctrl-note">
+            Referencia activa: <strong>{settlement.label} ({settlement.badge})</strong> ·{' '}
+            <strong>{quality.label} ({quality.badge})</strong>
           </p>
         </div>
       </section>
 
-      {/* Pestañas informativas */}
-      <nav className="economy-tabs" role="tablist" aria-label="Secciones de Economía">
+      {/* Pestañas editoriales */}
+      <nav className="ledger-tabs" role="tablist" aria-label="Apartados de Economía">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'resumen'}
-          className={`economy-tab ${activeTab === 'resumen' ? 'economy-tab--active' : ''}`}
+          className={`ledger-tab ${activeTab === 'resumen' ? 'ledger-tab--active' : ''}`}
           onClick={() => setActiveTab('resumen')}
         >
           <Coins size={15} aria-hidden="true" />
-          <span>Monedas y Nivel de Vida</span>
+          <span>I · Monedas y Nivel de Vida</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'servicios'}
-          className={`economy-tab ${activeTab === 'servicios' ? 'economy-tab--active' : ''}`}
+          className={`ledger-tab ${activeTab === 'servicios' ? 'ledger-tab--active' : ''}`}
           onClick={() => setActiveTab('servicios')}
         >
           <Briefcase size={15} aria-hidden="true" />
-          <span>Servicios</span>
+          <span>II · Tarifas de Servicios</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'equipo'}
-          className={`economy-tab ${activeTab === 'equipo' ? 'economy-tab--active' : ''}`}
+          className={`ledger-tab ${activeTab === 'equipo' ? 'ledger-tab--active' : ''}`}
           onClick={() => setActiveTab('equipo')}
         >
           <Swords size={15} aria-hidden="true" />
-          <span>Armas y Armaduras</span>
+          <span>III · Armas y Armaduras</span>
         </button>
       </nav>
 
-      {/* TAB: MONEDAS Y NIVEL DE VIDA */}
+      {/* TAB I: MONEDAS, NIVEL DE VIDA Y REGIONES */}
       {activeTab === 'resumen' && (
         <>
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">Monedas y Dónde se Usan</h2>
-              <span className="economy-section-sub">
-                El Crédito (Cr) es la divisa principal desde el año 13.621, aunque no todas las regiones lo aceptan
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">Monedas y Dónde se Usan</h2>
+              <span className="ledger-section-sub">
+                El Crédito (Cr) domina el comercio internacional desde el año 13.621
               </span>
             </div>
 
-            <div className="economy-currency-grid">
-              {CURRENCIES.map((cur, idx) => (
-                <article
-                  key={cur.id}
-                  className={`economy-card ${idx === 0 ? 'economy-card--primary' : ''}`}
-                >
-                  <div className="economy-card-top">
-                    <div>
-                      <span className="economy-card-tag">{cur.tag}</span>
-                      <h3 className="economy-card-title">{cur.name}</h3>
+            <div className="ledger-currency-layout">
+              {/* Divisa principal destacada */}
+              <article className="ledger-currency-hero">
+                <div className="ledger-cur-top">
+                  <div>
+                    <span className="ledger-cur-tag">{primaryCurrency.tag}</span>
+                    <h3 className="ledger-cur-name">{primaryCurrency.name}</h3>
+                  </div>
+                  <span className="ledger-cur-emblem">{primaryCurrency.symbol}</span>
+                </div>
+
+                <p className="ledger-cur-summary">
+                  <LoreText text={primaryCurrency.summary} />
+                </p>
+
+                <ul className="ledger-bullet-list">
+                  {primaryCurrency.highlights.map((h) => (
+                    <li key={h}>
+                      <LoreText text={h} />
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="ledger-cur-foot">
+                  <strong>Dónde se usa:</strong> <LoreText text={primaryCurrency.regions} /> ·{' '}
+                  <em>{primaryCurrency.rateLabel}</em>
+                </div>
+              </article>
+
+              {/* Otras monedas regionales */}
+              <div className="ledger-currency-side">
+                {otherCurrencies.map((cur) => (
+                  <article key={cur.id} className="ledger-currency-card">
+                    <div className="ledger-cur-top">
+                      <div>
+                        <span className="ledger-cur-tag">{cur.tag}</span>
+                        <h3 className="ledger-cur-name">{cur.name}</h3>
+                      </div>
+                      <span className="ledger-cur-emblem">{cur.symbol}</span>
                     </div>
-                    <span className="economy-symbol-chip">{cur.symbol}</span>
-                  </div>
-                  <p className="economy-card-body">{cur.summary}</p>
-                  <ul className="economy-list">
-                    {cur.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-                  <div className="economy-card-regions">
-                    <strong>Dónde se usa:</strong> {cur.regions} · <em>{cur.rateLabel}</em>
-                  </div>
-                </article>
-              ))}
+                    <p className="ledger-cur-summary">
+                      <LoreText text={cur.summary} />
+                    </p>
+                    <div className="ledger-cur-foot">
+                      <strong>Zonas:</strong> <LoreText text={cur.regions} /> ·{' '}
+                      <em>{cur.rateLabel}</em>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
 
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">Costos de Vida Mensuales</h2>
-              <span className="economy-section-sub">
-                Ajustado a <strong>{settlement.label} ({settlement.badge})</strong>
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">Costos de Vida Mensuales</h2>
+              <span className="ledger-section-sub">
+                Referencia en <strong>{settlement.label} ({settlement.badge})</strong>
               </span>
             </div>
 
-            <div className="economy-living-grid">
+            <div className="ledger-living-grid">
               {LIVING_TIERS.map((tier) => (
                 <article
                   key={tier.id}
-                  className="economy-living-card"
+                  className="ledger-living-card"
                   style={{ '--tier-color': tier.color }}
                 >
-                  <div className="economy-card-top">
+                  <div className="ledger-living-top">
                     <div>
-                      <span className="economy-living-badge">{tier.badge}</span>
-                      <h3 className="economy-card-title" style={{ marginTop: '0.4rem' }}>
-                        {tier.label}
-                      </h3>
+                      <span className="ledger-living-badge">{tier.badge}</span>
+                      <h3 className="ledger-living-title">{tier.label}</h3>
                     </div>
-                    <div className="economy-living-price">
-                      {tier.id === 'bajo'
-                        ? `< ${formatCr(tier.monthlyCr * settlement.factor)}`
-                        : formatCr(tier.monthlyCr * settlement.factor)}
-                      <div className="economy-price-base" style={{ textAlign: 'right' }}>
-                        / mes ({settlement.label})
+                    <div className="ledger-living-figure">
+                      <div className="ledger-living-amount">
+                        {tier.id === 'bajo'
+                          ? `< ${formatCr(tier.monthlyCr * settlement.factor)}`
+                          : formatCr(tier.monthlyCr * settlement.factor)}
                       </div>
+                      <div className="ledger-living-per">/ mes ({settlement.label})</div>
                     </div>
                   </div>
 
-                  <p className="economy-card-body">{tier.summary}</p>
+                  <p className="ledger-cur-summary">{tier.summary}</p>
 
-                  <ul className="economy-list">
+                  <ul className="ledger-bullet-list">
                     {tier.perks.map((p) => (
                       <li key={p}>{p}</li>
                     ))}
                   </ul>
 
-                  <div>
-                    <div className="economy-split-bar" aria-hidden="true">
+                  <div style={{ marginTop: 'auto' }}>
+                    <div className="ledger-split-track" aria-hidden="true">
                       {tier.sampleSplit.map((seg, i) => (
                         <div
                           key={seg.label}
-                          className="economy-split-seg"
                           style={{
                             width: `${seg.pct}%`,
                             background: tier.color,
@@ -303,7 +327,7 @@ export function EconomyView() {
                         />
                       ))}
                     </div>
-                    <div className="economy-split-legend" style={{ marginTop: '0.4rem' }}>
+                    <div className="ledger-split-legend">
                       {tier.sampleSplit.map((seg) => (
                         <span key={seg.label}>
                           {seg.label} ({seg.pct}%)
@@ -316,22 +340,23 @@ export function EconomyView() {
             </div>
           </section>
 
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">
-                <Globe2 size={17} style={{ verticalAlign: '-2px', marginRight: '0.4rem' }} aria-hidden="true" />
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">
+                <Globe2 size={16} style={{ verticalAlign: '-2px', marginRight: '0.45rem' }} aria-hidden="true" />
                 Panorama Económico por Región
               </h2>
-              <span className="economy-section-sub">Aceptación de divisas y rasgos de mercado en Geneg</span>
+              <span className="ledger-section-sub">
+                Comercio, aranceles y divisas aceptadas en los continentes de Geneg
+              </span>
             </div>
-            <div className="economy-currency-grid">
+
+            <div className="ledger-regions-grid">
               {REGIONAL_NOTES.map((rn) => (
-                <article key={rn.region} className="economy-card" style={{ padding: '1rem' }}>
-                  <h3 className="economy-card-title" style={{ fontSize: '0.92rem' }}>
-                    {rn.region}
-                  </h3>
-                  <p className="economy-card-body" style={{ fontSize: '0.82rem' }}>
-                    {rn.note}
+                <article key={rn.region} className="ledger-region-box">
+                  <h3 className="ledger-region-name">{rn.region}</h3>
+                  <p className="ledger-region-note">
+                    <LoreText text={rn.note} />
                   </p>
                 </article>
               ))}
@@ -340,21 +365,13 @@ export function EconomyView() {
         </>
       )}
 
-      {/* TAB: SERVICIOS */}
+      {/* TAB II: SERVICIOS */}
       {activeTab === 'servicios' && (
-        <section className="content-section">
-          <div className="economy-section-head">
-            <h2 className="economy-section-title">Cuánto Cuestan los Servicios</h2>
-            <span className="economy-section-sub">
-              Tarifas aproximadas en <strong>{settlement.label} ({settlement.badge})</strong>
-            </span>
-          </div>
-
-          <div className="economy-note-banner" style={{ marginBottom: '1rem' }}>
-            <Info size={16} aria-hidden="true" />
-            <span>
-              Multiplicador según el tamaño de población: <strong>Pueblo (×0,5)</strong>,{' '}
-              <strong>Ciudad Normal (×1)</strong> y <strong>Ciudad Grande (×2)</strong>.
+        <section className="ledger-section">
+          <div className="ledger-section-head">
+            <h2 className="ledger-section-title">Tarifas de Servicios</h2>
+            <span className="ledger-section-sub">
+              Escala aplicada: <strong>{settlement.label} ({settlement.badge})</strong> · Pueblo ×0,5 · Ciudad Normal ×1 · Ciudad Grande ×2
             </span>
           </div>
 
@@ -363,33 +380,35 @@ export function EconomyView() {
               <span>No hay servicios que coincidan con «{search}».</span>
             </div>
           ) : (
-            <div className="economy-groups-grid">
+            <div className="ledger-tables-grid">
               {filteredServices.map((cat) => {
                 const Icon = SERVICE_ICONS[cat.icon] || Briefcase;
                 return (
-                  <article key={cat.id} className="economy-group-card">
-                    <div className="economy-group-header">
-                      <Icon size={17} aria-hidden="true" />
-                      <h3 className="economy-group-title">{cat.name}</h3>
-                    </div>
-                    {cat.items.map((item) => (
-                      <div key={item.id} className="economy-item-row">
-                        <div className="economy-item-info">
-                          <span className="economy-item-name">{item.name}</span>
-                          <span className="economy-item-unit">{item.unit}</span>
-                        </div>
-                        <div className="economy-price-col">
-                          <div className="economy-price-main">
-                            {formatRange(item.min, item.max, settlement.factor)}
+                  <article key={cat.id} className="ledger-table-card">
+                    <header className="ledger-table-head">
+                      <Icon size={16} aria-hidden="true" />
+                      <h3 className="ledger-table-title">{cat.name}</h3>
+                    </header>
+                    <div className="ledger-rows">
+                      {cat.items.map((item) => (
+                        <div key={item.id} className="ledger-row">
+                          <div>
+                            <div className="ledger-item-name">{item.name}</div>
+                            <div className="ledger-item-meta">{item.unit}</div>
                           </div>
-                          {settlement.factor !== 1 && (
-                            <div className="economy-price-base">
-                              Base: {formatRange(item.min, item.max)}
+                          <div className="ledger-price-wrap">
+                            <div className="ledger-price-main">
+                              {formatRange(item.min, item.max, settlement.factor)}
                             </div>
-                          )}
+                            {settlement.factor !== 1 && (
+                              <div className="ledger-price-base">
+                                Base: {formatRange(item.min, item.max)}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </article>
                 );
               })}
@@ -398,44 +417,45 @@ export function EconomyView() {
         </section>
       )}
 
-      {/* TAB: ARMAS Y ARMADURAS */}
+      {/* TAB III: ARMAS, ARMADURAS Y CALIDADES */}
       {activeTab === 'equipo' && (
         <>
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">Multiplicadores de Calidad</h2>
-              <span className="economy-section-sub">
-                Selecciona una calidad para ver cuánto cuesta el equipo en ese rango
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">Escala de Calidades</h2>
+              <span className="ledger-section-sub">
+                Pulsa en una calidad para recalcular todas las tablas de equipo
               </span>
             </div>
-            <div className="economy-quality-grid">
+
+            <div className="ledger-qualities">
               {QUALITY_TIERS.map((q) => (
                 <button
                   key={q.id}
                   type="button"
-                  style={{ '--q-color': q.color, textAlign: 'left' }}
-                  className={`economy-quality-card ${qualityId === q.id ? 'economy-quality-card--active' : ''}`}
+                  style={{ '--q-color': q.color }}
+                  className={`ledger-quality-btn ${qualityId === q.id ? 'ledger-quality-btn--active' : ''}`}
                   onClick={() => setQualityId(q.id)}
                 >
-                  <div className="economy-quality-head">
-                    <span className="economy-quality-name">{q.label}</span>
-                    <span className="economy-quality-mult">{q.badge}</span>
+                  <div className="ledger-quality-top">
+                    <span className="ledger-quality-name">{q.label}</span>
+                    <span className="ledger-quality-mult">{q.badge}</span>
                   </div>
-                  <p className="economy-quality-desc">{q.description}</p>
+                  <p className="ledger-quality-desc">{q.description}</p>
                 </button>
               ))}
             </div>
           </section>
 
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">
-                <Swords size={17} style={{ verticalAlign: '-2px', marginRight: '0.4rem' }} aria-hidden="true" />
-                Armas
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">
+                <Swords size={16} style={{ verticalAlign: '-2px', marginRight: '0.45rem' }} aria-hidden="true" />
+                Catálogo de Armas
               </h2>
-              <span className="economy-section-sub">
-                {settlement.label} ({settlement.badge}) × Calidad {quality.label} ({quality.badge})
-                = <strong>×{(settlement.factor * quality.factor).toLocaleString('es-ES')}</strong>
+              <span className="ledger-section-sub">
+                {settlement.label} ({settlement.badge}) × Calidad {quality.label} ({quality.badge}) ={' '}
+                <strong>×{(settlement.factor * quality.factor).toLocaleString('es-ES')}</strong>
               </span>
             </div>
 
@@ -444,48 +464,50 @@ export function EconomyView() {
                 <span>No hay armas que coincidan con «{search}».</span>
               </div>
             ) : (
-              <div className="economy-groups-grid">
+              <div className="ledger-tables-grid">
                 {filteredWeapons.map((group) => (
-                  <article key={group.id} className="economy-group-card">
-                    <div className="economy-group-header">
-                      <Swords size={16} aria-hidden="true" />
-                      <h3 className="economy-group-title">{group.name}</h3>
-                    </div>
-                    {group.items.map((item) => {
-                      const totalFactor = settlement.factor * quality.factor;
-                      return (
-                        <div key={item.id} className="economy-item-row">
-                          <div className="economy-item-info">
-                            <span className="economy-item-name">{item.name}</span>
-                            <span className="economy-item-unit">Calidad {quality.label}</span>
-                          </div>
-                          <div className="economy-price-col">
-                            <div className="economy-price-main">
-                              {formatRange(item.min, item.max, totalFactor)}
+                  <article key={group.id} className="ledger-table-card">
+                    <header className="ledger-table-head">
+                      <Swords size={15} aria-hidden="true" />
+                      <h3 className="ledger-table-title">{group.name}</h3>
+                    </header>
+                    <div className="ledger-rows">
+                      {group.items.map((item) => {
+                        const totalFactor = settlement.factor * quality.factor;
+                        return (
+                          <div key={item.id} className="ledger-row">
+                            <div>
+                              <div className="ledger-item-name">{item.name}</div>
+                              <div className="ledger-item-meta">Calidad {quality.label}</div>
                             </div>
-                            {totalFactor !== 1 && (
-                              <div className="economy-price-base">
-                                Base: {formatRange(item.min, item.max)}
+                            <div className="ledger-price-wrap">
+                              <div className="ledger-price-main">
+                                {formatRange(item.min, item.max, totalFactor)}
                               </div>
-                            )}
+                              {totalFactor !== 1 && (
+                                <div className="ledger-price-base">
+                                  Base: {formatRange(item.min, item.max)}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </article>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="content-section">
-            <div className="economy-section-head">
-              <h2 className="economy-section-title">
-                <Shield size={17} style={{ verticalAlign: '-2px', marginRight: '0.4rem' }} aria-hidden="true" />
-                Armaduras y Accesorios
+          <section className="ledger-section">
+            <div className="ledger-section-head">
+              <h2 className="ledger-section-title">
+                <Shield size={16} style={{ verticalAlign: '-2px', marginRight: '0.45rem' }} aria-hidden="true" />
+                Armaduras y Complementos
               </h2>
-              <span className="economy-section-sub">
-                En ciudades grandes los precios de forja y comercio son más altos
+              <span className="ledger-section-sub">
+                En ciudades grandes el coste de forja y distribución aumenta notablemente
               </span>
             </div>
 
@@ -494,34 +516,36 @@ export function EconomyView() {
                 <span>No hay armaduras que coincidan con «{search}».</span>
               </div>
             ) : (
-              <div className="economy-groups-grid">
+              <div className="ledger-tables-grid">
                 {filteredArmor.map((group) => (
-                  <article key={group.id} className="economy-group-card">
-                    <div className="economy-group-header">
-                      <Shield size={16} aria-hidden="true" />
-                      <h3 className="economy-group-title">{group.name}</h3>
-                    </div>
-                    {group.items.map((item) => {
-                      const totalFactor = settlement.factor * quality.factor;
-                      return (
-                        <div key={item.id} className="economy-item-row">
-                          <div className="economy-item-info">
-                            <span className="economy-item-name">{item.name}</span>
-                            <span className="economy-item-unit">Calidad {quality.label}</span>
-                          </div>
-                          <div className="economy-price-col">
-                            <div className="economy-price-main">
-                              {formatRange(item.min, item.max, totalFactor)}
+                  <article key={group.id} className="ledger-table-card">
+                    <header className="ledger-table-head">
+                      <Shield size={15} aria-hidden="true" />
+                      <h3 className="ledger-table-title">{group.name}</h3>
+                    </header>
+                    <div className="ledger-rows">
+                      {group.items.map((item) => {
+                        const totalFactor = settlement.factor * quality.factor;
+                        return (
+                          <div key={item.id} className="ledger-row">
+                            <div>
+                              <div className="ledger-item-name">{item.name}</div>
+                              <div className="ledger-item-meta">Calidad {quality.label}</div>
                             </div>
-                            {totalFactor !== 1 && (
-                              <div className="economy-price-base">
-                                Base: {formatRange(item.min, item.max)}
+                            <div className="ledger-price-wrap">
+                              <div className="ledger-price-main">
+                                {formatRange(item.min, item.max, totalFactor)}
                               </div>
-                            )}
+                              {totalFactor !== 1 && (
+                                <div className="ledger-price-base">
+                                  Base: {formatRange(item.min, item.max)}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </article>
                 ))}
               </div>

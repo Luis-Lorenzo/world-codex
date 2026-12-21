@@ -24,10 +24,12 @@ export function Layout({ children }) {
     };
   }, [pathname]);
 
+  const isFullbleed = pathname === '/' || pathname === '/categoria/clases';
+
   return (
     <>
       <Header />
-      <main className="main-content">{children}</main>
+      <main className={`main-content ${isFullbleed ? 'main-content--home' : ''}`}>{children}</main>
       <Footer />
     </>
   );

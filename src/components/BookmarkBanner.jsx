@@ -68,6 +68,7 @@ export function BookmarkBanner({
         />
         <span className="bookmark-tint" aria-hidden="true" />
         <span className="bookmark-vignette" aria-hidden="true" />
+        <span className="bookmark-sheen" aria-hidden="true" />
 
         {hoverItems && hoverItems.length > 0 && (
           <span className="bookmark-hover-overlay" aria-hidden="true">
@@ -99,7 +100,11 @@ export function BookmarkBanner({
           )}
           {badge && <span className="bookmark-badge">{badge}</span>}
           <span className="bookmark-title">{finalTitle}</span>
-          <span className="bookmark-rule" aria-hidden="true" />
+          <span className="bookmark-ornament" aria-hidden="true">
+            <span className="bookmark-ornament-line" />
+            <span className="bookmark-ornament-diamond" />
+            <span className="bookmark-ornament-line" />
+          </span>
         </span>
       </span>
     </Link>

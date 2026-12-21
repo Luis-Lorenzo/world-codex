@@ -1,0 +1,325 @@
+/* =========================================================
+   CABECERA EDITORIAL AAA — WORLD CODEX
+   Barra superior dinámica por sección con resplandor y gema activa
+   ========================================================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  height: 76px;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 20, 0.96) 0%,
+    rgba(7, 13, 25, 0.92) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--hdr-glow, #e5c685) 26%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 10px 34px rgba(2, 5, 14, 0.72),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  transition: border-color 420ms ease;
+}
+
+/* Halo atmosférico superior que adopta el color de la sección activa */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 55% 120% at 50% 0%,
+    color-mix(in srgb, var(--hdr-color, #c99a3e) 18%, transparent),
+    transparent 74%
+  );
+  transition: background 460ms ease;
+}
+
+/* Filigrana luminosa inferior que cruza toda la barra */
+.site-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--hdr-color, #c99a3e) 45%, transparent) 18%,
+    color-mix(in srgb, var(--hdr-glow, #f5dfb0) 85%, #ffffff 15%) 50%,
+    color-mix(in srgb, var(--hdr-color, #c99a3e) 45%, transparent) 82%,
+    transparent 100%
+  );
+  opacity: 0.72;
+}
+
+.header-inner--pro {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1780px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 2.5vw, 2.4rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+/* ---------- MARCA / EMLEMA ---------- */
+.brand-link--pro {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.brand-crest {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  transform: rotate(45deg);
+  border: 1.5px solid color-mix(in srgb, var(--hdr-glow, #e8cc8c) 70%, rgba(255, 255, 255, 0.2));
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--hdr-color, #c99a3e) 38%, rgba(8, 14, 28, 0.94)),
+    rgba(6, 10, 20, 0.98)
+  );
+  color: color-mix(in srgb, var(--hdr-glow, #f5dfb0) 90%, #ffffff);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--hdr-color, #c99a3e) 34%, transparent),
+    inset 0 0 10px rgba(255, 255, 255, 0.08);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease, border-color 360ms ease;
+}
+
+.brand-crest svg {
+  transform: rotate(-45deg);
+}
+
+.brand-link--pro:hover .brand-crest {
+  transform: rotate(45deg) scale(1.08);
+  border-color: var(--hdr-glow, #f5dfb0);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--hdr-glow, #f5dfb0) 55%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--hdr-glow, #f5dfb0) 25%, transparent);
+}
+
+.brand-link--pro .brand-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  background: linear-gradient(180deg, #ffffff 10%, #ebd8ae 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-link--pro .brand-subtitle {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+  color: color-mix(in srgb, var(--hdr-glow, #e5c685) 72%, var(--text-secondary));
+  margin-top: 2px;
+}
+
+/* ---------- NAVEGACIÓN PRINCIPAL CON SECCIÓN ACTIVA MUY MARCADA ---------- */
+.header-nav--pro {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 6px;
+}
+
+.nav-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(196, 209, 224, 0.74);
+  text-decoration: none;
+  transition: color 240ms ease, background 280ms ease;
+}
+
+.nav-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--tab-glow, #e5c685) 55%, rgba(196, 209, 224, 0.65));
+  transition: color 240ms ease, transform 260ms ease, filter 260ms ease;
+}
+
+/* Luz ascendente desde la base */
+.nav-tab::before {
+  content: '';
+  position: absolute;
+  inset: 8px 2px 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 18%, transparent) 65%,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 36%, transparent) 100%
+  );
+  border-top: 1px solid transparent;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
+  opacity: 0;
+  transition: opacity 260ms ease, border-color 260ms ease;
+  pointer-events: none;
+}
+
+/* Barra luminosa inferior + rombo indicador */
+.nav-tab-rail {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--tab-glow, #f5dfb0) 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px var(--tab-glow, #f5dfb0);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  pointer-events: none;
+}
+
+.nav-tab-gem {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%) rotate(45deg) scale(0);
+  background: var(--tab-glow, #f5dfb0);
+  border: 1.5px solid #060b14;
+  box-shadow: 0 0 12px var(--tab-glow, #f5dfb0);
+  opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Hover */
+.nav-tab:hover {
+  color: #ffffff;
+}
+
+.nav-tab:hover::before {
+  opacity: 0.65;
+}
+
+.nav-tab:hover .nav-tab-icon {
+  color: var(--tab-glow, #f5dfb0);
+  transform: translateY(-1px);
+}
+
+.nav-tab:hover .nav-tab-rail {
+  transform: scaleX(0.65);
+  opacity: 0.7;
+}
+
+/* ESTADO ACTIVO — Inconfundible, luminoso y con identidad propia de la sección */
+.nav-tab.is-active {
+  color: #ffffff;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--tab-glow, #f5dfb0) 75%, transparent);
+}
+
+.nav-tab.is-active::before {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 12%, rgba(10, 16, 30, 0.4)) 0%,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 32%, rgba(10, 16, 30, 0.72)) 70%,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 50%, rgba(10, 16, 30, 0.85)) 100%
+  );
+  border-top-color: color-mix(in srgb, var(--tab-glow, #f5dfb0) 42%, transparent);
+  border-left-color: color-mix(in srgb, var(--tab-glow, #f5dfb0) 24%, transparent);
+  border-right-color: color-mix(in srgb, var(--tab-glow, #f5dfb0) 24%, transparent);
+}
+
+.nav-tab.is-active .nav-tab-icon {
+  color: var(--tab-glow, #f5dfb0);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tab-glow, #f5dfb0) 80%, transparent));
+}
+
+.nav-tab.is-active .nav-tab-rail {
+  left: 4px;
+  right: 4px;
+  transform: scaleX(1);
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 55%, transparent),
+    var(--tab-glow, #f5dfb0) 50%,
+    color-mix(in srgb, var(--tab-color, #c99a3e) 55%, transparent)
+  );
+}
+
+.nav-tab.is-active .nav-tab-gem {
+  transform: translateX(-50%) rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+/* Buscador pulido en la cabecera */
+.header-actions--pro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-actions--pro .search-input {
+  background: rgba(5, 10, 20, 0.78);
+  border-color: color-mix(in srgb, var(--hdr-glow, #e5c685) 26%, rgba(255, 255, 255, 0.1));
+  border-radius: 4px;
+}
+
+.header-actions--pro .search-input:focus {
+  border-color: var(--hdr-glow, #f5dfb0);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hdr-glow, #f5dfb0) 18%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .nav-tab {
+    padding: 0 12px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 860px) {
+  .header-nav--pro {
+    display: none;
+  }
+
+  .header-actions--pro .search-bar {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
