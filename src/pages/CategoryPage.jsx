@@ -63,31 +63,55 @@ export function CategoryPage() {
         >
           <div
             className={`bookmarks-grid bookmarks-grid--entries ${
-              isClases ? 'bookmarks-grid--clases-row' : 'bookmarks-grid--centered-entries'
+              isClases
+                ? 'bookmarks-grid--clases-row'
+                : category.slug === 'razas'
+                  ? 'bookmarks-grid--razas-flex'
+                  : 'bookmarks-grid--centered-entries'
             }`}
           >
-            {mainEntries.map((entry) => (
-              <BookmarkBanner
-                key={entry.slug}
-                variant="entry"
-                to={`/categoria/${category.slug}/${entry.slug}`}
-                title={entry.title}
-                image={entry.banner || category.banner}
-                icon={category.icon}
-                color={entry.nonPlayable ? '#7C5DA8' : entry.color || category.color}
-                glow={entry.nonPlayable ? '#C4A8F0' : entry.glow || category.glow}
-                tint={
-                  entry.nonPlayable
-                    ? 'rgba(64, 38, 102, 0.56)'
-                    : entry.tint || category.tint
-                }
-                badge={entry.nonPlayable ? entry.badge : undefined}
-                bgFit={entry.bgFit}
-                bgPosition={entry.bgPosition}
-                bgColor={entry.bgColor}
-                bgShiftX={entry.bgShiftX}
-              />
-            ))}
+            {mainEntries.map((entry, idx) => {
+              const isMutantStart =
+                category.slug === 'razas' &&
+                entry.ribbon === 'Mutante' &&
+                (idx === 0 || mainEntries[idx - 1].ribbon !== 'Mutante');
+              return (
+                <React.Fragment key={entry.slug}>
+                  {isMutantStart && (
+                    <div className="razas-inline-divider" role="separator" aria-label="Mutantes">
+                      <span className="razas-inline-divider-line" aria-hidden="true" />
+                      <span className="razas-inline-divider-label">Mutantes</span>
+                      <span className="razas-inline-divider-line" aria-hidden="true" />
+                    </div>
+                  )}
+                  <BookmarkBanner
+                    variant="entry"
+                    to={`/categoria/${category.slug}/${entry.slug}`}
+                    title={entry.title}
+                    image={entry.banner || category.banner}
+                    icon={category.icon}
+                    color={entry.nonPlayable ? '#7C5DA8' : entry.color || category.color}
+                    glow={entry.nonPlayable ? '#C4A8F0' : entry.glow || category.glow}
+                    tint={
+                      entry.nonPlayable
+                        ? 'rgba(64, 38, 102, 0.56)'
+                        : entry.tint || category.tint
+                    }
+                    badge={entry.badge}
+                    ribbon={entry.ribbon}
+                    hoverItems={
+                      isClases && entry.subclasses
+                        ? entry.subclasses.map((s) => s.name)
+                        : undefined
+                    }
+                    bgFit={entry.bgFit}
+                    bgPosition={entry.bgPosition}
+                    bgColor={entry.bgColor}
+                    bgShiftX={entry.bgShiftX}
+                  />
+                </React.Fragment>
+              );
+            })}
           </div>
 
           {groups.map(([groupName, groupEntries]) => (

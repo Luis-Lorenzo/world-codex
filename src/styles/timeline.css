@@ -1,0 +1,479 @@
+/* =========================================================
+   HISTORIA Y CRONOLOGÍA — Eje temporal horizontal
+   ========================================================= */
+
+.timeline-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.timeline-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.35rem 1.5rem;
+  background: linear-gradient(155deg, rgba(16, 43, 73, 0.85), rgba(7, 20, 38, 0.94));
+  border: 1px solid rgba(226, 195, 136, 0.28);
+  border-radius: var(--radius-lg);
+}
+
+.timeline-intro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.timeline-intro-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  color: #e8cfa0;
+}
+
+.timeline-current-year {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b1320;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f0d79e, #b08d50);
+  box-shadow: 0 0 16px rgba(226, 195, 136, 0.25);
+}
+
+.timeline-intro-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  opacity: 0.92;
+}
+
+/* Panel del eje horizontal */
+.timeline-axis-card {
+  padding: 1.5rem 1.4rem 1.25rem;
+  background: linear-gradient(160deg, rgba(16, 43, 73, 0.78), rgba(7, 20, 38, 0.96));
+  border: 1px solid rgba(226, 195, 136, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-deep);
+  overflow-x: auto;
+}
+
+.timeline-axis-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.timeline-axis-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #e8cfa0;
+}
+
+.timeline-axis-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.timeline-track-wrap {
+  min-width: 680px;
+  padding: 0.5rem 0.5rem 0.25rem;
+}
+
+/* Barra horizontal de eras */
+.timeline-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.06);
+  position: relative;
+  margin: 2.2rem 0 2.6rem;
+}
+
+.timeline-segment {
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+}
+
+.timeline-segment:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.timeline-segment:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.timeline-segment:hover,
+.timeline-segment--active {
+  filter: brightness(1.22);
+  transform: scaleY(1.25);
+  z-index: 2;
+}
+
+.timeline-segment-label {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--seg-color, #e8cfa0);
+  pointer-events: none;
+}
+
+.timeline-segment-years {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* Bloque desplegable ARRIBA del eje con puntos y flechas */
+.timeline-expanded-events {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.05rem 1.2rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--era-color, #e2c388) 14%, rgba(16, 43, 73, 0.9)),
+    rgba(7, 20, 38, 0.96)
+  );
+  border: 1px solid color-mix(in srgb, var(--era-color, #e2c388) 55%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--era-color, #e2c388) 18%, transparent);
+  animation: timelineFadeIn 260ms ease;
+}
+
+@keyframes timelineFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.timeline-expanded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.timeline-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.35rem;
+}
+
+.timeline-flow-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.78rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.78);
+  border: 1px solid color-mix(in srgb, var(--era-color, #e2c388) 42%, transparent);
+}
+
+.timeline-flow-node--now {
+  border-color: rgba(126, 224, 195, 0.75);
+  background: rgba(16, 56, 48, 0.5);
+}
+
+.timeline-flow-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--era-color, #e2c388);
+  box-shadow: 0 0 8px var(--era-color, #e2c388);
+}
+
+.timeline-flow-node--now .timeline-flow-dot {
+  background: #7ee0c3;
+  box-shadow: 0 0 10px #7ee0c3;
+}
+
+.timeline-flow-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.timeline-flow-year {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--era-color, #e2c388);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-flow-node--now .timeline-flow-year {
+  color: #7ee0c3;
+}
+
+.timeline-flow-text {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.timeline-flow-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--era-color, #e2c388);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.timeline-pointer-line {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(180deg, var(--era-color, #e2c388), transparent);
+}
+
+/* Marcas de borde (0, 8.500, 13.340, 15.901) */
+.timeline-ticks {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-top: -0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(226, 195, 136, 0.2);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.timeline-tick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.timeline-tick--start {
+  align-items: flex-start;
+}
+
+.timeline-tick--end {
+  align-items: flex-end;
+  color: #f0d79e;
+  font-weight: 600;
+}
+
+/* Columnas horizontales de las 3 eras */
+.timeline-eras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.timeline-era-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.2rem;
+  background: linear-gradient(160deg, rgba(16, 43, 73, 0.72), rgba(7, 20, 38, 0.94));
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--era-color, #b08d50);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.timeline-era-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--era-color, #e2c388);
+}
+
+.timeline-era-card--active {
+  border-color: var(--era-color, #e2c388);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--era-color, #e2c388) 28%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--era-color, #e2c388) 14%, rgba(16, 43, 73, 0.9)), rgba(7, 20, 38, 0.96));
+}
+
+.timeline-era-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--era-color, #e2c388);
+}
+
+.timeline-era-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.timeline-era-range {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.timeline-event-item {
+  position: relative;
+  padding-left: 0.95rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  opacity: 0.92;
+}
+
+.timeline-event-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--era-color, #e2c388);
+  box-shadow: 0 0 6px var(--era-color, #e2c388);
+}
+
+.timeline-event-year {
+  font-weight: 700;
+  color: var(--era-color, #e2c388);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.35rem;
+}
+
+/* Eje horizontal de hitos fechados (3.ª Era: Nuevo Génesis) */
+.timeline-milestones-wrap {
+  min-width: 720px;
+  padding: 1.25rem 0.75rem 0.5rem;
+}
+
+.timeline-milestones-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.75rem;
+  padding-top: 2rem;
+}
+
+.timeline-milestones-line::before {
+  content: '';
+  position: absolute;
+  top: 1.05rem;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(122, 169, 214, 0.35), rgba(226, 195, 136, 0.85));
+}
+
+.timeline-milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+
+.timeline-milestone-dot {
+  position: absolute;
+  top: -1.3rem;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: #e2c388;
+  border: 2px solid #0b1e35;
+  box-shadow: 0 0 10px rgba(226, 195, 136, 0.55);
+}
+
+.timeline-milestone--now .timeline-milestone-dot {
+  width: 14px;
+  height: 14px;
+  top: -1.38rem;
+  background: #7ee0c3;
+  box-shadow: 0 0 14px rgba(126, 224, 195, 0.75);
+}
+
+.timeline-milestone-year {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f0d79e;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-milestone--now .timeline-milestone-year {
+  color: #7ee0c3;
+}
+
+.timeline-milestone-label {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+  opacity: 0.9;
+  padding: 0.5rem 0.55rem;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 900px) {
+  .timeline-eras-grid {
+    grid-template-columns: 1fr;
+  }
+}

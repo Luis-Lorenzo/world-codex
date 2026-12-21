@@ -1,0 +1,651 @@
+/* =========================================================
+   ECONOMÍA DE GENEG — Vista interactiva
+   ========================================================= */
+
+.economy-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Barra superior de simuladores */
+.economy-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 1.2rem 1.35rem;
+  background: linear-gradient(155deg, rgba(16, 43, 73, 0.88), rgba(7, 20, 38, 0.94));
+  border: 1px solid rgba(201, 154, 62, 0.32);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-deep);
+}
+
+.economy-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.economy-control-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f0d08a;
+}
+
+.economy-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.economy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(11, 30, 53, 0.8);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.economy-pill:hover {
+  color: var(--text-primary);
+  border-color: rgba(240, 208, 138, 0.55);
+  background: rgba(23, 60, 96, 0.8);
+}
+
+.economy-pill--active {
+  color: #0b1320;
+  font-weight: 600;
+  background: linear-gradient(135deg, #f3d285, #c99a3e);
+  border-color: #f3d285;
+  box-shadow: 0 0 14px rgba(243, 210, 133, 0.28);
+}
+
+.economy-pill-mult {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.economy-search-input {
+  width: 100%;
+  padding: 0.48rem 0.75rem 0.48rem 2.1rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: rgba(7, 20, 38, 0.86);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.economy-search-input:focus {
+  border-color: rgba(243, 210, 133, 0.7);
+  box-shadow: 0 0 0 2px rgba(243, 210, 133, 0.16);
+}
+
+.economy-search-wrap {
+  position: relative;
+}
+
+.economy-search-icon {
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.economy-control-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Navegación por pestañas */
+.economy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.75rem;
+}
+
+.economy-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(16, 43, 73, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.economy-tab:hover {
+  color: var(--text-primary);
+  border-color: rgba(243, 210, 133, 0.45);
+  background: rgba(23, 60, 96, 0.72);
+}
+
+.economy-tab--active {
+  color: #f6df9e;
+  border-color: rgba(243, 210, 133, 0.72);
+  background: linear-gradient(180deg, rgba(201, 154, 62, 0.24), rgba(16, 43, 73, 0.92));
+  box-shadow: 0 0 18px rgba(201, 154, 62, 0.2);
+}
+
+.economy-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0b1320;
+  background: #f3d285;
+}
+
+/* Secciones y encabezados */
+.economy-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.economy-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: #f6df9e;
+}
+
+.economy-section-sub {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Tarjetas de monedas */
+.economy-currency-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.economy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.25rem;
+  background: linear-gradient(160deg, rgba(16, 43, 73, 0.78), rgba(7, 20, 38, 0.92));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.economy-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(243, 210, 133, 0.5);
+  box-shadow: 0 10px 26px rgba(2, 8, 18, 0.45);
+}
+
+.economy-card--primary {
+  border-color: rgba(243, 210, 133, 0.55);
+  background: linear-gradient(160deg, rgba(84, 62, 24, 0.42), rgba(7, 20, 38, 0.95));
+}
+
+.economy-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.economy-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.economy-card-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f0d08a;
+}
+
+.economy-symbol-chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f6df9e;
+  background: rgba(201, 154, 62, 0.16);
+  border: 1px solid rgba(243, 210, 133, 0.35);
+  white-space: nowrap;
+}
+
+.economy-card-body {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  opacity: 0.92;
+}
+
+.economy-card-regions {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.economy-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Niveles de vida */
+.economy-living-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.economy-living-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: linear-gradient(160deg, rgba(16, 43, 73, 0.76), rgba(7, 20, 38, 0.94));
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--tier-color, #e5b95c);
+  border-radius: var(--radius-lg);
+}
+
+.economy-living-price {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tier-color, #e5b95c);
+  font-variant-numeric: tabular-nums;
+}
+
+.economy-living-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  color: var(--tier-color, #e5b95c);
+  border: 1px solid color-mix(in srgb, var(--tier-color, #e5b95c) 50%, transparent);
+  background: color-mix(in srgb, var(--tier-color, #e5b95c) 14%, transparent);
+}
+
+.economy-split-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  gap: 2px;
+}
+
+.economy-split-seg {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.economy-split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+/* Simulador de presupuesto */
+.economy-budget-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.2rem 1.35rem;
+  background: rgba(11, 30, 53, 0.72);
+  border: 1px solid rgba(201, 154, 62, 0.3);
+  border-radius: var(--radius-lg);
+}
+
+.economy-budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.economy-budget-input {
+  width: 150px;
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #f6df9e;
+  background: rgba(7, 20, 38, 0.9);
+  border: 1px solid rgba(243, 210, 133, 0.45);
+  border-radius: var(--radius-md);
+}
+
+.economy-budget-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.economy-budget-stat {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.75);
+  border: 1px solid var(--border-subtle);
+}
+
+.economy-budget-stat-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.economy-budget-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--tier-color, var(--text-primary));
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.15rem;
+}
+
+/* Tablas / listas de servicios y equipo */
+.economy-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 1rem;
+}
+
+.economy-group-card {
+  padding: 1.1rem 1.2rem;
+  background: linear-gradient(160deg, rgba(16, 43, 73, 0.72), rgba(7, 20, 38, 0.92));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.economy-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: #f6df9e;
+}
+
+.economy-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.economy-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.52);
+  border: 1px solid rgba(36, 69, 101, 0.38);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.economy-item-row:hover {
+  border-color: rgba(243, 210, 133, 0.4);
+  background: rgba(23, 60, 96, 0.38);
+}
+
+.economy-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.economy-item-name {
+  font-size: 0.87rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.economy-item-unit {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.economy-item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.economy-price-col {
+  text-align: right;
+}
+
+.economy-price-main {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f6df9e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.economy-price-base {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.economy-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(243, 210, 133, 0.4);
+  background: rgba(201, 154, 62, 0.14);
+  color: #f6df9e;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.economy-add-btn:hover {
+  background: rgba(243, 210, 133, 0.28);
+  border-color: #f3d285;
+}
+
+/* Calidad chips */
+.economy-quality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.75rem;
+}
+
+.economy-quality-card {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.76);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--q-color, #91a7be);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.economy-quality-card:hover,
+.economy-quality-card--active {
+  border-color: var(--q-color, #f3d285);
+  background: color-mix(in srgb, var(--q-color, #f3d285) 14%, rgba(7, 20, 38, 0.9));
+}
+
+.economy-quality-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+
+.economy-quality-name {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--q-color, var(--text-primary));
+}
+
+.economy-quality-mult {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.economy-quality-desc {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* Calculadora / carrito */
+.economy-cart-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.economy-cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.76);
+  border: 1px solid var(--border-subtle);
+}
+
+.economy-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.economy-qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: rgba(16, 43, 73, 0.8);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.economy-qty-val {
+  min-width: 1.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.economy-cart-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  padding: 1.15rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(84, 62, 24, 0.35), rgba(7, 20, 38, 0.94));
+  border: 1px solid rgba(243, 210, 133, 0.48);
+}
+
+.economy-note-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(201, 154, 62, 0.12);
+  border: 1px solid rgba(243, 210, 133, 0.3);
+  font-size: 0.82rem;
+  color: #f3dfb0;
+}
+
+@media (max-width: 680px) {
+  .economy-groups-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .economy-item-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .economy-item-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .economy-price-col {
+    text-align: left;
+  }
+}

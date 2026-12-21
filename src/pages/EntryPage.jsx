@@ -15,6 +15,8 @@ import { Banner } from '../components/Banner';
 import { BookmarkBanner } from '../components/BookmarkBanner';
 import { RichTextEditor } from '../components/RichTextEditor';
 import { SubclassRune } from '../components/SubclassRune';
+import { EconomyView } from '../components/EconomyView';
+import { TimelineView } from '../components/TimelineView';
 
 export function EntryPage() {
   const { categorySlug, entrySlug, subSlug } = useParams();
@@ -210,6 +212,10 @@ export function EntryPage() {
           onExport={exportCodexBackup}
           hasOverride={overrideActive}
         />
+      ) : entry.customView === 'economy' ? (
+        <EconomyView />
+      ) : entry.customView === 'timeline' ? (
+        <TimelineView />
       ) : (
         <>
           {useSplitLayout ? (

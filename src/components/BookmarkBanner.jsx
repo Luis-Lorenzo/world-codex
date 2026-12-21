@@ -16,10 +16,12 @@ export function BookmarkBanner({
   glow,
   tint,
   badge,
+  ribbon,
   bgFit,
   bgPosition,
   bgColor,
   bgShiftX,
+  hoverItems,
   variant = 'home',
 }) {
   const target = to || `/categoria/${category?.slug}`;
@@ -39,7 +41,9 @@ export function BookmarkBanner({
   return (
     <Link
       to={target}
-      className={`bookmark-banner ${variant === 'entry' ? 'bookmark-banner--entry' : ''}`}
+      className={`bookmark-banner ${variant === 'entry' ? 'bookmark-banner--entry' : ''} ${
+        hoverItems && hoverItems.length > 0 ? 'bookmark-banner--has-hover-list' : ''
+      }`}
       style={style}
       aria-label={`Abrir ${finalTitle}`}
     >
@@ -65,8 +69,27 @@ export function BookmarkBanner({
         <span className="bookmark-tint" aria-hidden="true" />
         <span className="bookmark-vignette" aria-hidden="true" />
 
+        {hoverItems && hoverItems.length > 0 && (
+          <span className="bookmark-hover-overlay" aria-hidden="true">
+            <span className="bookmark-hover-label">Subclases</span>
+            <span className="bookmark-hover-list">
+              {hoverItems.map((name) => (
+                <span key={name} className="bookmark-hover-item">
+                  {name}
+                </span>
+              ))}
+            </span>
+          </span>
+        )}
+
         <span className="bookmark-frame" aria-hidden="true" />
         <span className="bookmark-top-gem" aria-hidden="true" />
+
+        {ribbon && (
+          <span className="bookmark-corner-ribbon" aria-hidden="true">
+            {ribbon}
+          </span>
+        )}
 
         <span className="bookmark-content">
           {variant === 'home' && (

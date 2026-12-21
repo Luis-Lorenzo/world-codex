@@ -1823,3 +1823,240 @@ body[data-theme='clases'] {
     min-height: 320px;
   }
 }
+
+
+/* ---------- DIVISIÓN VERTICAL: MAGIA ELEMENTAL VS EXOTÉRICA ---------- */
+.magic-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+  position: relative;
+  align-items: start;
+}
+
+.magic-split-col {
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: rgba(7, 20, 38, 0.56);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.magic-split-col--elemental {
+  border-top: 3px solid #6ab4f0;
+  box-shadow: inset 0 1px 0 rgba(106, 180, 240, 0.25);
+}
+
+.magic-split-col--exoterica {
+  border-top: 3px solid #b58af0;
+  box-shadow: inset 0 1px 0 rgba(181, 138, 240, 0.25);
+}
+
+.magic-split-col > h2:first-child {
+  margin-top: 0;
+}
+
+.magic-split-col--elemental > h2:first-child {
+  color: #8cc9f8;
+}
+
+.magic-split-col--exoterica > h2:first-child {
+  color: #cbb0fa;
+}
+
+.magic-split-col img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.magic-split-col table {
+  width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+@media (max-width: 960px) {
+  .magic-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- HOVER DE SUBCLASES EN BANNERS DE CLASES ---------- */
+.bookmark-hover-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.25rem 0.9rem 3.8rem;
+  background: rgba(5, 11, 22, 0.82);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.bookmark-hover-label {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bm-glow, #75c8ff);
+  opacity: 0.9;
+}
+
+.bookmark-hover-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.bookmark-hover-item {
+  width: 88%;
+  padding: 0.42rem 0.5rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #f4f7fb;
+  background: rgba(16, 43, 73, 0.52);
+  border: 1px solid color-mix(in srgb, var(--bm-glow, #75c8ff) 40%, transparent);
+  border-radius: var(--radius-sm);
+  transform: translateY(6px);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.bookmark-banner--has-hover-list:hover .bookmark-hover-overlay,
+.bookmark-banner--has-hover-list:focus-visible .bookmark-hover-overlay {
+  opacity: 1;
+}
+
+.bookmark-banner--has-hover-list:hover .bookmark-hover-item,
+.bookmark-banner--has-hover-list:focus-visible .bookmark-hover-item {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.bookmark-banner--has-hover-list:hover .bookmark-hover-item:nth-child(2) {
+  transition-delay: 50ms;
+}
+
+.bookmark-banner--has-hover-list:hover .bookmark-hover-item:nth-child(3) {
+  transition-delay: 100ms;
+}
+
+/* ---------- SEPARADOR VERTICAL "MUTANTES" EN RAZAS ---------- */
+.razas-inline-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  align-self: stretch;
+  min-height: 220px;
+  padding: 0 0.5rem;
+  margin: 0 0.25rem;
+}
+
+.razas-inline-divider-line {
+  width: 2px;
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(196, 168, 240, 0.65),
+    transparent
+  );
+}
+
+.razas-inline-divider-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #d6c2f5;
+  padding: 0.55rem 0.28rem;
+  border: 1px solid rgba(196, 168, 240, 0.42);
+  border-radius: 999px;
+  background: rgba(64, 38, 102, 0.36);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .razas-inline-divider {
+    flex-direction: row;
+    width: 100%;
+    min-height: auto;
+    padding: 0.75rem 0;
+  }
+
+  .razas-inline-divider-line {
+    width: auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(196, 168, 240, 0.65),
+      transparent
+    );
+  }
+
+  .razas-inline-divider-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+    padding: 0.25rem 0.85rem;
+  }
+}
+
+.bookmarks-grid--razas-flex {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 18px;
+  max-width: 1560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bookmarks-grid--razas-flex > .bookmark-banner--entry {
+  flex: 0 0 230px;
+  width: 230px;
+}
+
+/* ---------- CINTA DIAGONAL NEGRA CON BORDE ROJO SANGRE "MUTANTE" ---------- */
+.bookmark-corner-ribbon {
+  position: absolute;
+  top: 20px;
+  right: -40px;
+  z-index: 6;
+  width: 148px;
+  padding: 0.3rem 0;
+  text-align: center;
+  transform: rotate(45deg);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3ecec;
+  background: linear-gradient(135deg, #18181b, #070709);
+  border-top: 2px solid #9e141c;
+  border-bottom: 2px solid #9e141c;
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.72),
+    0 0 8px rgba(158, 20, 28, 0.35);
+  pointer-events: none;
+}
