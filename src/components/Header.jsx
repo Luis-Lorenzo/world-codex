@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookMarked, Menu, X, Sparkles } from 'lucide-react';
+import { BookMarked, Menu, X, Sparkles, Mail } from 'lucide-react';
 import { CATEGORIES } from '../data';
 import { SearchBar } from './SearchBar';
 import { CodexIcon } from './CodexIcon';
@@ -25,9 +25,12 @@ export function Header() {
   const activeCat = QUICK_NAV.find((cat) =>
     location.pathname.startsWith(`/categoria/${cat.slug}`)
   );
-  const headerTheme = activeCat
-    ? { color: activeCat.color, glow: activeCat.glow }
-    : DEFAULT_THEME;
+  const isBuzon = location.pathname.startsWith('/buzon');
+  const headerTheme = isBuzon
+    ? { color: '#D48C3B', glow: '#F8C97A' }
+    : activeCat
+      ? { color: activeCat.color, glow: activeCat.glow }
+      : DEFAULT_THEME;
 
   return (
     <header
@@ -78,6 +81,19 @@ export function Header() {
               <span className="nav-tab-gem" aria-hidden="true" />
             </NavLink>
           ))}
+
+          <NavLink
+            to="/buzon"
+            className={({ isActive }) => `nav-tab ${isActive ? 'is-active' : ''}`}
+            style={{ '--tab-color': '#D48C3B', '--tab-glow': '#F8C97A' }}
+          >
+            <span className="nav-tab-icon" aria-hidden="true">
+              <Mail size={15} />
+            </span>
+            <span>Buzón de sugerencias</span>
+            <span className="nav-tab-rail" aria-hidden="true" />
+            <span className="nav-tab-gem" aria-hidden="true" />
+          </NavLink>
         </nav>
 
         <div className="header-actions--pro">
@@ -115,6 +131,10 @@ export function Header() {
               <span>{cat.title}</span>
             </Link>
           ))}
+          <Link to="/buzon" className="mobile-drawer-link">
+            <Mail size={16} aria-hidden="true" />
+            <span>Buzón de sugerencias</span>
+          </Link>
         </div>
       </div>
     </header>
