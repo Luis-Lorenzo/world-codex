@@ -1,6 +1,7 @@
 import { razasEntries } from './generated/razas.js';
 import { clasesEntries } from './generated/clases.js';
 import { mundoEntries } from './generated/mundo.js';
+import { sistemaEntries } from './generated/sistema.js';
 
 /**
  * Índice de términos canónicos (Razas, Clases y Subclases) para auto-enlazar
@@ -30,6 +31,7 @@ const RAZA_ALIASES = {
 };
 
 const MUNDO_ALIASES = {
+  'historia-y-cronologia': ['masacre de oasis', 'geneg'],
   northlands: ['northlands'],
   'reinos-de-skylands': ['reinos de skylands', 'skylands'],
   'imperio-sma': ['imperio sma', 'sma–corp–empire', 'sma-corp-empire', 'sma – corp – empire'],
@@ -48,6 +50,39 @@ const MUNDO_ALIASES = {
   ],
   westlands: ['westlands'],
   eastlands: ['eastlands'],
+  economia: ['créditos', 'creditos', 'crédito', 'credito'],
+  dioses: ['33 dioses', 'el ranking', 'ranking', 'dioses'],
+};
+
+const SISTEMA_ALIASES = {
+  'sistema-de-magia': [
+    'sistema de magia',
+    'magia elemental',
+    'magia exotérica',
+    'magia exoterica',
+    'magias exotéricas',
+    'magias exotericas',
+    'magia temporal',
+    'magias complejas',
+    'magias superiores',
+    'eje elemental',
+    'eje arcano',
+    'eje superior',
+    'ejes superiores',
+    'eje exotérico',
+    'eje exoterico',
+    'rueda superior',
+    'cuerpo vacío',
+    'cuerpo vacio',
+    'cuerpos vacíos',
+    'cuerpos vacios',
+  ],
+  'motor-de-combate-y-levas': [
+    'acciones de respuesta',
+    'acción de respuesta',
+    'tiradas enfrentadas',
+    'sistema de levas',
+  ],
 };
 
 const CLASE_ALIASES = {
@@ -108,10 +143,18 @@ function buildLoreIndex() {
     const aliases = MUNDO_ALIASES[m.slug];
     if (!aliases) continue;
     const id = `mundo:${m.slug}`;
+    const kindLabel =
+      m.slug === 'economia'
+        ? 'Economía · Mundo'
+        : m.slug === 'dioses'
+          ? 'Divinidad · Mundo'
+          : m.slug === 'historia-y-cronologia'
+            ? 'Cronología · Mundo'
+            : 'Región · Mundo';
     entitiesById.set(id, {
       id,
       slug: m.slug,
-      kind: 'Región · Mundo',
+      kind: kindLabel,
       title: m.title,
       shortDescription: m.shortDescription,
       image: m.banner || m.image,
@@ -123,10 +166,29 @@ function buildLoreIndex() {
     aliases.forEach((a) => registerAlias(a, id));
   }
 
+  for (const s of sistemaEntries) {
+    const aliases = SISTEMA_ALIASES[s.slug];
+    if (!aliases) continue;
+    const id = `sistema:${s.slug}`;
+    entitiesById.set(id, {
+      id,
+      slug: s.slug,
+      kind: 'Reglas · Sistema',
+      title: s.title,
+      shortDescription: s.shortDescription,
+      image: s.banner || s.image,
+      to: `/categoria/sistema/${s.slug}`,
+      color: '#3189C8',
+      glow: '#75C8FF',
+    });
+    aliases.forEach((a) => registerAlias(a, id));
+  }
+
   for (const r of razasEntries) {
     const id = `raza:${r.slug}`;
     entitiesById.set(id, {
       id,
+      slug: r.slug,
       kind: 'Raza',
       title: r.title,
       shortDescription: r.shortDescription,
@@ -145,6 +207,7 @@ function buildLoreIndex() {
     const id = `clase:${c.slug}`;
     entitiesById.set(id, {
       id,
+      slug: c.slug,
       kind: 'Clase',
       title: c.title,
       shortDescription: c.shortDescription,
@@ -161,6 +224,7 @@ function buildLoreIndex() {
       const subId = `subclase:${c.slug}:${normalizeTerm(sub.name)}`;
       entitiesById.set(subId, {
         id: subId,
+        slug: c.slug,
         kind: `Subclase · ${c.title}`,
         title: sub.name,
         shortDescription: `Especialización de la clase ${c.title}. Pulsa para ver sus rasgos y habilidades.`,
@@ -235,8 +299,11 @@ export function segmentLoreText(text, excludeSlug = null) {
     if (excludeSlug && entity.slug === excludeSlug) continue;
 
     const originalSlice = text.slice(origStart, origEnd);
-    // Evitar falso positivo con el sustantivo común en minúscula "aspecto" (p. ej. "un aspecto avanzado")
+    const trailing = text.slice(origEnd, origEnd + 16).toLowerCase();
+    // Evitar falsos positivos con el sustantivo común "aspecto" / etiqueta "Aspecto:" / "aspectos de..."
     if (originalSlice === 'aspecto') continue;
+    if (originalSlice === 'Aspecto' && /^\s*[:.]/.test(trailing)) continue;
+    if (originalSlice === 'aspectos' && /^\s+(de|distintos|generales|clave|básicos|basicos)\b/.test(trailing)) continue;
 
     if (origStart > lastOrigEnd) {
       segments.push({ type: 'text', value: text.slice(lastOrigEnd, origStart) });

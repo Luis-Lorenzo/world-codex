@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getEntriesByCategory } from '../data';
 import { SubclassRune } from './SubclassRune';
+import { LoreRichHtml } from './LoreRichText';
 import '../styles/clases.css';
 
 const CLASS_SPECS = {
@@ -84,7 +85,11 @@ export function ClassDetailView({ entry, contentHtml }) {
 
           <div className="codex-prose">
             {cleanedHtml.trim() && cleanedHtml.trim() !== '<p></p>' ? (
-              <div dangerouslySetInnerHTML={{ __html: cleanedHtml }} />
+              <LoreRichHtml
+                html={cleanedHtml}
+                className=""
+                currentSlug={entry.slug}
+              />
             ) : (
               <div className="pending-placeholder">
                 <span>Esta clase está vacía. Pulsa «Editar» para añadir contenido.</span>
@@ -206,9 +211,10 @@ export function ClassDetailView({ entry, contentHtml }) {
                   <span className="class-path-ornament-line" />
                 </div>
 
-                <div
+                <LoreRichHtml
+                  html={sub.html}
                   className="codex-prose class-path-body"
-                  dangerouslySetInnerHTML={{ __html: sub.html }}
+                  currentSlug={entry.slug}
                 />
               </article>
             ))}

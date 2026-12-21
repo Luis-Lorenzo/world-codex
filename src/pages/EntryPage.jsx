@@ -226,10 +226,10 @@ export function EntryPage() {
             <article className="content-section class-split-card">
               <div className="class-split-text codex-prose">
                 {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: contentHtml.replace(/<p>\s*<img[^>]*>\s*<\/p>/gi, ''),
-                    }}
+                  <LoreRichHtml
+                    html={contentHtml.replace(/<p>\s*<img[^>]*>\s*<\/p>/gi, '')}
+                    className=""
+                    currentSlug={entry.slug}
                   />
                 ) : (
                   <div className="pending-placeholder">
@@ -251,18 +251,11 @@ export function EntryPage() {
           ) : (
             <article className="content-section codex-prose-wrap">
               {contentHtml && contentHtml.trim() && contentHtml.trim() !== '<p></p>' ? (
-                category.slug === 'mundo' ? (
-                  <LoreRichHtml
-                    html={contentHtml}
-                    className="codex-prose"
-                    currentSlug={entry.slug}
-                  />
-                ) : (
-                  <div
-                    className="codex-prose"
-                    dangerouslySetInnerHTML={{ __html: contentHtml }}
-                  />
-                )
+                <LoreRichHtml
+                  html={contentHtml}
+                  className="codex-prose"
+                  currentSlug={entry.slug}
+                />
               ) : (
                 <div className="pending-placeholder">
                   <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>
