@@ -34,11 +34,11 @@ export const razasEntries = [
       {
         "slug": "estelares-del-sol",
         "title": "Estelares del Sol",
-        "theme": "alba",
-        "banner": "./docx-media/rw_image10.png",
-        "color": "#D4943A",
-        "glow": "#FFD88A",
-        "tint": "rgba(110, 68, 18, 0.58)",
+        "theme": "sol-fullbleed",
+        "banner": "./banners/estelares-sol.jpg",
+        "color": "#D98A2B",
+        "glow": "#FFD98A",
+        "tint": "rgba(72, 38, 8, 0.78)",
         "stats": [
           { "label": "Movimiento", "value": "40 pies" },
           { "label": "Nutrición cósmica", "value": "1 h por la mañana" }
