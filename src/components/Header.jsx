@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookMarked, Menu, X, Sparkles, Mail } from 'lucide-react';
+import { BookMarked, Menu, X, Sparkles, Mail, Dices, ExternalLink } from 'lucide-react';
 import { CATEGORIES } from '../data';
 import { SearchBar } from './SearchBar';
 import { CodexIcon } from './CodexIcon';
 import '../styles/header.css';
+
+const TABLERO_URL =
+  'https://tablero-gb69.onrender.com/mesa/550be908-348b-4c14-b63c-e41fc9d1ddec/sala';
 
 const QUICK_NAV = CATEGORIES;
 
@@ -94,6 +97,22 @@ export function Header() {
             <span className="nav-tab-rail" aria-hidden="true" />
             <span className="nav-tab-gem" aria-hidden="true" />
           </NavLink>
+
+          <a
+            href={TABLERO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-tab nav-tab--featured"
+            style={{ '--tab-color': '#C84B5B', '--tab-glow': '#FF9AA8' }}
+            title="Abrir el tablero virtual en una pestaña nueva"
+          >
+            <span className="nav-tab-icon" aria-hidden="true">
+              <Dices size={15} />
+            </span>
+            <span>Tablero</span>
+            <ExternalLink size={12} className="nav-tab-ext" aria-hidden="true" />
+            <span className="nav-tab-rail" aria-hidden="true" />
+          </a>
         </nav>
 
         <div className="header-actions--pro">
@@ -135,6 +154,16 @@ export function Header() {
             <Mail size={16} aria-hidden="true" />
             <span>Buzón de sugerencias</span>
           </Link>
+          <a
+            href={TABLERO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mobile-drawer-link mobile-drawer-link--featured"
+          >
+            <Dices size={16} aria-hidden="true" />
+            <span>Tablero</span>
+            <ExternalLink size={13} style={{ marginLeft: 'auto', opacity: 0.75 }} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </header>

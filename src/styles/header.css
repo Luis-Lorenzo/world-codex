@@ -282,6 +282,59 @@
   opacity: 1;
 }
 
+/* Enlace externo destacado (Tablero) */
+.nav-tab--featured {
+  height: 40px;
+  align-self: center;
+  margin-left: 8px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--tab-glow, #ff9aa8) 42%, rgba(255, 255, 255, 0.14));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tab-color, #c84b5b) 24%, rgba(10, 14, 24, 0.65)) 0%,
+    color-mix(in srgb, var(--tab-color, #c84b5b) 36%, rgba(10, 14, 24, 0.85)) 100%
+  );
+  color: #fff4f6;
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--tab-color, #c84b5b) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.nav-tab--featured::before,
+.nav-tab--featured .nav-tab-rail {
+  display: none;
+}
+
+.nav-tab--featured .nav-tab-icon {
+  color: var(--tab-glow, #ff9aa8);
+}
+
+.nav-tab-ext {
+  opacity: 0.72;
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.nav-tab--featured:hover {
+  border-color: var(--tab-glow, #ff9aa8);
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--tab-color, #c84b5b) 48%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.nav-tab--featured:hover .nav-tab-ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.mobile-drawer-link--featured {
+  border: 1px solid rgba(255, 154, 168, 0.38);
+  background: linear-gradient(90deg, rgba(200, 75, 91, 0.28), rgba(200, 75, 91, 0.12));
+  color: #fff4f6;
+}
+
 /* Buscador pulido en la cabecera */
 .header-actions--pro {
   display: flex;
