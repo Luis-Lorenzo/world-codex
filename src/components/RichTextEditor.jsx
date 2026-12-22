@@ -154,6 +154,10 @@ export function RichTextEditor({
     ],
     content: initialHtml || '<p></p>',
     editorProps: {
+      attributes: {
+        lang: 'es-ES',
+        spellcheck: 'true',
+      },
       handleDrop(view, event) {
         const files = event.dataTransfer?.files;
         if (!files || files.length === 0) return false;

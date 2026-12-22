@@ -291,6 +291,8 @@ export function SuggestionBoxPage() {
                   <textarea
                     className="sug-textarea"
                     style={{ minHeight: '78px', fontSize: '0.88rem' }}
+                    lang="es-ES"
+                    spellCheck
                     placeholder="Escribe una respuesta en el hilo..."
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
@@ -402,6 +404,8 @@ export function SuggestionBoxPage() {
                 <textarea
                   id="sug-body"
                   className="sug-textarea"
+                  lang="es-ES"
+                  spellCheck
                   placeholder="Desarrolla tu propuesta, fallo a corregir o aportación al lore y sistema..."
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
