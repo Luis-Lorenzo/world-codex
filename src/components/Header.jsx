@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookMarked, Menu, X, Sparkles, Mail, Dices, ExternalLink } from 'lucide-react';
+import { BookMarked, Menu, X, Sparkles, Mail, Dices, ExternalLink, ShieldCheck, KeyRound } from 'lucide-react';
 import { CATEGORIES } from '../data';
+import { hasGitHubToken, onDmStateChange } from '../data/githubSync';
 import { SearchBar } from './SearchBar';
 import { CodexIcon } from './CodexIcon';
+import { DmModeModal } from './DmModeModal';
 import '../styles/header.css';
 
 const TABLERO_URL =
@@ -18,11 +20,23 @@ const DEFAULT_THEME = {
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dmModalOpen, setDmModalOpen] = useState(false);
+  const [dmConnected, setDmConnected] = useState(hasGitHubToken());
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const off = onDmStateChange(() => setDmConnected(hasGitHubToken()));
+    const onOpenModal = () => setDmModalOpen(true);
+    window.addEventListener('world-codex:open-dm-modal', onOpenModal);
+    return () => {
+      off();
+      window.removeEventListener('world-codex:open-dm-modal', onOpenModal);
+    };
+  }, []);
 
   // Detectar la categoría activa (incluso dentro de fichas profundas) para teñir la barra
   const activeCat = QUICK_NAV.find((cat) =>
@@ -119,6 +133,20 @@ export function Header() {
           <SearchBar placeholder="Buscar en el códice..." />
           <button
             type="button"
+            className={`dm-trigger-btn ${dmConnected ? 'is-connected' : ''}`}
+            onClick={() => setDmModalOpen(true)}
+            title={
+              dmConnected
+                ? 'Modo DM activo: guardar sube los cambios directamente a GitHub'
+                : 'Configurar Modo DM para guardar cambios directamente en GitHub'
+            }
+          >
+            {dmConnected ? <ShieldCheck size={14} aria-hidden="true" /> : <KeyRound size={14} aria-hidden="true" />}
+            <span>Modo DM</span>
+            {dmConnected && <span className="dm-trigger-dot" aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
             className="mobile-menu-btn"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
@@ -164,8 +192,21 @@ export function Header() {
             <span>Tablero</span>
             <ExternalLink size={13} style={{ marginLeft: 'auto', opacity: 0.75 }} aria-hidden="true" />
           </a>
+          <button
+            type="button"
+            className="mobile-drawer-link"
+            onClick={() => {
+              setMenuOpen(false);
+              setDmModalOpen(true);
+            }}
+          >
+            {dmConnected ? <ShieldCheck size={16} aria-hidden="true" /> : <KeyRound size={16} aria-hidden="true" />}
+            <span>{dmConnected ? 'Modo DM (Activo)' : 'Modo DM · GitHub'}</span>
+          </button>
         </div>
       </div>
+
+      <DmModeModal open={dmModalOpen} onClose={() => setDmModalOpen(false)} />
     </header>
   );
 }

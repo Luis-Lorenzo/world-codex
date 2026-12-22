@@ -10,6 +10,13 @@ import {
   resetEntryHtml,
   exportCodexBackup,
 } from '../data';
+import {
+  hasGitHubToken,
+  onDmStateChange,
+  loadPublishedOverrides,
+  getCachedPublishedOverride,
+  commitOverrideToGitHub,
+} from '../data/githubSync';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Banner } from '../components/Banner';
 import { BookmarkBanner } from '../components/BookmarkBanner';
@@ -35,13 +42,41 @@ export function EntryPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [contentHtml, setContentHtml] = useState('');
   const [overrideActive, setOverrideActive] = useState(false);
+  const [dmConnected, setDmConnected] = useState(hasGitHubToken());
 
   useEffect(() => {
-    if (!entry) return;
-    const saved = getSavedEntryHtml(categorySlug, storageSlug);
-    setContentHtml(saved !== null ? saved : entry.contentHtml || '<p></p>');
-    setOverrideActive(hasSavedOverride(categorySlug, storageSlug));
+    return onDmStateChange(() => setDmConnected(hasGitHubToken()));
+  }, []);
+
+  useEffect(() => {
+    if (!entry) return undefined;
+    let cancelled = false;
+
+    const applyBestContent = () => {
+      const localSaved = getSavedEntryHtml(categorySlug, storageSlug);
+      const publishedSaved = getCachedPublishedOverride(categorySlug, storageSlug);
+      if (localSaved !== null) {
+        setContentHtml(localSaved);
+        setOverrideActive(true);
+      } else if (publishedSaved !== null) {
+        setContentHtml(publishedSaved);
+        setOverrideActive(true);
+      } else {
+        setContentHtml(entry.contentHtml || '<p></p>');
+        setOverrideActive(hasSavedOverride(categorySlug, storageSlug));
+      }
+    };
+
+    applyBestContent();
     setIsEditing(false);
+
+    loadPublishedOverrides().then(() => {
+      if (!cancelled) applyBestContent();
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [categorySlug, storageSlug, entry]);
 
   // Teñir suavemente el fondo global con el color propio del banner pulsado
@@ -105,26 +140,67 @@ export function EntryPage() {
     );
   }
 
-  const handleSave = (nextHtml) => {
-    const ok = saveEntryHtml(categorySlug, storageSlug, nextHtml);
-    if (ok) {
+  const handleSave = async (nextHtml) => {
+    const okLocal = saveEntryHtml(categorySlug, storageSlug, nextHtml);
+    if (okLocal) {
       setContentHtml(nextHtml);
       setOverrideActive(true);
     }
-    return ok;
+
+    if (hasGitHubToken()) {
+      const ghRes = await commitOverrideToGitHub({
+        categorySlug,
+        storageSlug,
+        html: nextHtml,
+        entryTitle: entry.title,
+      });
+      if (ghRes.ok) {
+        resetEntryHtml(categorySlug, storageSlug);
+        setContentHtml(nextHtml);
+        setOverrideActive(true);
+        return { ok: true, mode: 'github', commitUrl: ghRes.commitUrl };
+      }
+      return {
+        ok: false,
+        mode: 'github-error',
+        error: ghRes.error || 'No se pudo subir a GitHub (guardado localmente).',
+      };
+    }
+
+    return { ok: okLocal, mode: 'local' };
   };
 
-  const handleReset = () => {
-    if (
-      !window.confirm(
-        '¿Restaurar el texto original extraído del Word? Se perderán tus cambios locales en esta entrada.'
-      )
-    ) {
+  const handleReset = async () => {
+    const hasPublished = getCachedPublishedOverride(categorySlug, storageSlug) !== null;
+    const confirmMsg =
+      hasPublished && hasGitHubToken()
+        ? '¿Restaurar el texto original? Se borrará tu copia local y también la versión guardada en GitHub.'
+        : '¿Restaurar el texto original? Se perderán tus cambios locales en esta entrada.';
+    if (!window.confirm(confirmMsg)) {
       return;
     }
+
     resetEntryHtml(categorySlug, storageSlug);
-    setContentHtml(entry.contentHtml || '<p></p>');
-    setOverrideActive(false);
+
+    if (hasPublished && hasGitHubToken()) {
+      const ghRes = await commitOverrideToGitHub({
+        categorySlug,
+        storageSlug,
+        html: null,
+        entryTitle: entry.title,
+      });
+      if (!ghRes.ok) {
+        window.alert(ghRes.error || 'Se borró en local, pero falló al restaurar en GitHub.');
+      }
+    }
+
+    const remainingPublished = getCachedPublishedOverride(categorySlug, storageSlug);
+    setContentHtml(remainingPublished !== null ? remainingPublished : entry.contentHtml || '<p></p>');
+    setOverrideActive(remainingPublished !== null);
+  };
+
+  const openDmModal = () => {
+    window.dispatchEvent(new CustomEvent('world-codex:open-dm-modal'));
   };
 
   const useSplitLayout = category.slug === 'clases' || Boolean(subentry);
@@ -213,6 +289,8 @@ export function EntryPage() {
           onReset={handleReset}
           onExport={exportCodexBackup}
           hasOverride={overrideActive}
+          dmConnected={dmConnected}
+          onOpenDmModal={openDmModal}
         />
       ) : entry.customView === 'economy' ? (
         <EconomyView />
@@ -262,6 +340,81 @@ export function EntryPage() {
                 </div>
               )}
             </article>
+          )}
+
+          {/* Banners verticales autocontenidos de subrazas (sin página aparte, p. ej. Estelares) */}
+          {!subentry && parentEntry.subraceBanners && parentEntry.subraceBanners.length > 0 && (
+            <section className="subclasses-section" aria-label="Subrazas">
+              <div className="codex-divider" aria-hidden="true">
+                <span className="codex-divider-gem" />
+              </div>
+              <div className="section-header-bar section-header-bar--centered">
+                <h2 className="section-heading category-subgroup-title">Subrazas</h2>
+              </div>
+              <div className="subrace-banners-grid">
+                {parentEntry.subraceBanners.map((sub) => (
+                  <article
+                    key={sub.slug}
+                    className={`subrace-banner ${sub.theme ? `subrace-banner--${sub.theme}` : ''}`}
+                    style={{
+                      '--bm-color': sub.color,
+                      '--bm-glow': sub.glow,
+                      '--bm-tint': sub.tint,
+                    }}
+                  >
+                    <div className="subrace-banner-inner">
+                      <div className="subrace-banner-sky" aria-hidden="true" />
+                      <div
+                        className="subrace-banner-bg"
+                        style={{ backgroundImage: `url(${sub.banner})` }}
+                        aria-hidden="true"
+                      />
+                      <div className="subrace-banner-tint" aria-hidden="true" />
+                      <div className="subrace-banner-vignette" aria-hidden="true" />
+                      <div className="bookmark-sheen" aria-hidden="true" />
+                      <div className="subrace-banner-frame" aria-hidden="true" />
+                      <div className="subrace-banner-top-gem" aria-hidden="true" />
+
+                      <div className="subrace-banner-content">
+                        {sub.badge && <span className="subrace-banner-badge">{sub.badge}</span>}
+                        <h3 className="subrace-banner-title">{sub.title}</h3>
+                        <div className="bookmark-ornament" aria-hidden="true">
+                          <span className="bookmark-ornament-line" />
+                          <span className="bookmark-ornament-diamond" />
+                          <span className="bookmark-ornament-line" />
+                        </div>
+
+                        {sub.stats && sub.stats.length > 0 && (
+                          <dl className="subrace-banner-stats">
+                            {sub.stats.map((st) => (
+                              <div key={st.label} className="subrace-stat-pill">
+                                <dt>{st.label}</dt>
+                                <dd>{st.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+
+                        {sub.description && (
+                          <p className="subrace-banner-desc">{sub.description}</p>
+                        )}
+
+                        {sub.traits && sub.traits.length > 0 && (
+                          <ul className="subrace-banner-traits">
+                            {sub.traits.map((trait) => (
+                              <li key={trait.name} className="subrace-trait-item">
+                                <strong className="subrace-trait-name">{trait.name}:</strong>{' '}
+                                <span>{trait.text}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
           )}
 
           {/* Banners verticales clickables de subespecies (p. ej. Semi-Bestias) */}

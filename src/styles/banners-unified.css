@@ -202,6 +202,347 @@
     0 0 22px color-mix(in srgb, var(--bm-glow, #75c8ff) 62%, transparent);
 }
 
+/* ---------- BANNERS VERTICALES AUTOCONTENIDOS DE SUBRAZAS (p. ej. Estelares) ---------- */
+.subrace-banners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 440px));
+  justify-content: center;
+  gap: 28px;
+  padding: 0.4rem 0 1.2rem;
+}
+
+.subrace-banner {
+  position: relative;
+  min-height: 660px;
+  padding: 1.5px;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bm-glow, #8ec2ff) 72%, rgba(245, 223, 176, 0.45)) 0%,
+    color-mix(in srgb, var(--bm-color, #4c7ec8) 65%, #090f1a) 52%,
+    color-mix(in srgb, var(--bm-glow, #8ec2ff) 28%, #04070e) 100%
+  );
+  filter: drop-shadow(0 20px 34px rgba(2, 6, 14, 0.84));
+  transition:
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 400ms ease,
+    background 400ms ease;
+}
+
+.subrace-banner:hover {
+  transform: translateY(-6px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bm-glow, #8ec2ff) 95%, #fff5dc 20%) 0%,
+    var(--bm-glow, #8ec2ff) 48%,
+    color-mix(in srgb, var(--bm-color, #4c7ec8) 85%, #000000) 100%
+  );
+  filter:
+    drop-shadow(0 26px 40px rgba(2, 6, 14, 0.92))
+    drop-shadow(0 0 20px color-mix(in srgb, var(--bm-glow, #8ec2ff) 44%, transparent));
+}
+
+.subrace-banner-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 657px;
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 255px 24px 28px;
+  background: #050a14;
+}
+
+.subrace-banner-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--bm-glow, #8ec2ff) 26%, transparent), transparent 54%),
+    radial-gradient(ellipse 90% 55% at 50% 0%, color-mix(in srgb, var(--bm-color, #4c7ec8) 38%, transparent), transparent 72%),
+    linear-gradient(180deg, #090e1c 0%, #050914 60%, #03060c 100%);
+}
+
+.subrace-banner--alba .subrace-banner-sky {
+  background:
+    radial-gradient(circle at 50% 22%, rgba(255, 224, 148, 0.42) 0%, rgba(218, 134, 46, 0.22) 28%, transparent 58%),
+    radial-gradient(ellipse 95% 60% at 50% 0%, rgba(212, 148, 58, 0.34), transparent 72%),
+    linear-gradient(180deg, #1b1109 0%, #0e0a09 55%, #05070e 100%);
+}
+
+.subrace-banner--crepusculo .subrace-banner-sky {
+  background:
+    radial-gradient(circle at 50% 22%, rgba(184, 170, 255, 0.34) 0%, rgba(92, 72, 210, 0.24) 28%, transparent 58%),
+    radial-gradient(ellipse 95% 60% at 50% 0%, rgba(84, 62, 184, 0.38), transparent 72%),
+    linear-gradient(180deg, #0c0a22 0%, #070918 55%, #03060c 100%);
+}
+
+.subrace-banner-bg {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  right: 12px;
+  height: 310px;
+  z-index: 1;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center top;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72)) saturate(1.04) brightness(0.95);
+  transform: scale(1.01);
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 460ms ease;
+}
+
+.subrace-banner--crepusculo .subrace-banner-bg {
+  filter: hue-rotate(205deg) saturate(1.28) brightness(0.96)
+    drop-shadow(0 14px 24px rgba(10, 6, 32, 0.8));
+}
+
+.subrace-banner:hover .subrace-banner-bg {
+  transform: scale(1.06);
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85)) saturate(1.14) brightness(1.04);
+}
+
+.subrace-banner--crepusculo:hover .subrace-banner-bg {
+  filter: hue-rotate(205deg) saturate(1.38) brightness(1.06)
+    drop-shadow(0 18px 28px rgba(18, 10, 48, 0.88));
+}
+
+/* Arte a sangre completa para Estelares de la Luna (con velo oscuro para máxima legibilidad) */
+.subrace-banner--luna-fullbleed .subrace-banner-bg {
+  inset: -2%;
+  top: -2%;
+  left: -2%;
+  right: -2%;
+  height: auto;
+  background-size: cover;
+  background-position: center 14%;
+  filter: saturate(1.02) brightness(0.92) contrast(1.04);
+  transform: scale(1.01);
+}
+
+.subrace-banner--luna-fullbleed:hover .subrace-banner-bg {
+  transform: scale(1.05);
+  filter: saturate(1.08) brightness(0.98) contrast(1.06);
+}
+
+.subrace-banner--luna-fullbleed .subrace-banner-tint {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 12, 0.14) 0%,
+    rgba(4, 6, 12, 0.06) 24%,
+    rgba(4, 6, 12, 0.56) 39%,
+    rgba(4, 6, 12, 0.84) 52%,
+    rgba(3, 5, 11, 0.93) 72%,
+    rgba(3, 5, 10, 0.97) 100%
+  );
+}
+
+.subrace-banner--luna-fullbleed .subrace-banner-title {
+  color: #ffffff;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 1),
+    0 0 24px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(229, 236, 247, 0.35);
+}
+
+.subrace-banner--luna-fullbleed .subrace-stat-pill,
+.subrace-banner--luna-fullbleed .subrace-trait-item {
+  background: rgba(5, 8, 16, 0.86);
+  border-color: rgba(229, 236, 247, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.subrace-banner--luna-fullbleed .subrace-trait-item {
+  border-left-color: rgba(229, 236, 247, 0.72);
+}
+
+.subrace-banner-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 8, 16, 0.22) 0%,
+    rgba(4, 8, 16, 0.04) 24%,
+    rgba(4, 8, 16, 0.16) 46%,
+    color-mix(in srgb, var(--bm-tint, rgba(16, 40, 72, 0.6)) 52%, rgba(4, 8, 16, 0.78)) 64%,
+    rgba(3, 6, 12, 0.96) 84%,
+    rgba(3, 6, 12, 0.99) 100%
+  );
+}
+
+.subrace-banner-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 44px rgba(0, 0, 0, 0.72),
+    inset 0 -110px 80px -45px color-mix(in srgb, var(--bm-color, #4c7ec8) 34%, transparent);
+}
+
+.subrace-banner-frame {
+  position: absolute;
+  inset: 10px;
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid rgba(235, 208, 152, 0.18);
+  border-radius: 1px;
+  transition: border-color 420ms ease;
+}
+
+.subrace-banner:hover .subrace-banner-frame {
+  border-color: color-mix(in srgb, var(--bm-glow, #8ec2ff) 52%, rgba(240, 214, 158, 0.35));
+}
+
+.subrace-banner-top-gem {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  z-index: 5;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--bm-glow, #8ec2ff) 85%, #f5dfb0);
+  background: #060b14;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bm-glow, #8ec2ff) 55%, transparent);
+}
+
+.subrace-banner:hover .bookmark-sheen {
+  animation: bookmarkSheenSweep 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.subrace-banner-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.subrace-banner-badge {
+  padding: 3px 12px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bm-glow, #8ec2ff) 85%, #ffffff);
+  background: rgba(6, 10, 20, 0.78);
+  border: 1px solid color-mix(in srgb, var(--bm-glow, #8ec2ff) 52%, transparent);
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.subrace-banner-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 1.6vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #f9f4ea;
+  text-shadow:
+    0 3px 16px rgba(0, 0, 0, 0.96),
+    0 0 18px color-mix(in srgb, var(--bm-glow, #8ec2ff) 45%, transparent);
+}
+
+.subrace-banner:hover .bookmark-ornament {
+  width: 118px;
+}
+
+.subrace-banner-stats {
+  width: 100%;
+  margin: 4px 0 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.subrace-stat-pill {
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: rgba(6, 11, 22, 0.74);
+  border: 1px solid color-mix(in srgb, var(--bm-glow, #8ec2ff) 32%, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subrace-stat-pill dt {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bm-glow, #8ec2ff) 78%, #d2dce8);
+}
+
+.subrace-stat-pill dd {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f6f2e8;
+}
+
+.subrace-banner-desc {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(232, 238, 246, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+.subrace-banner-traits {
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.subrace-trait-item {
+  padding: 9px 12px;
+  border-radius: 3px;
+  background: rgba(6, 10, 20, 0.78);
+  border-left: 2px solid color-mix(in srgb, var(--bm-glow, #8ec2ff) 75%, transparent);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(232, 238, 246, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.subrace-trait-name {
+  color: color-mix(in srgb, var(--bm-glow, #8ec2ff) 88%, #ffffff);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .subrace-banners-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .subrace-banner,
+  .subrace-banner-inner {
+    min-height: 480px;
+  }
+}
+
 /* ---------- CLASES & SUBESPECIES: FILA MONOLÍTICA SOLAPADA COMO PORTADA ---------- */
 @media (min-width: 1081px) {
   .bookmarks-grid--clases-row,

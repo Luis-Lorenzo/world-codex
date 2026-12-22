@@ -103,9 +103,14 @@ export function RichTextEditor({
   onReset,
   onExport,
   hasOverride,
+  dmConnected = false,
+  onOpenDmModal,
 }) {
   const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
   const [activeDrawer, setActiveDrawer] = useState(null); // 'color' | 'highlight' | 'link' | 'image' | null
   const [linkUrl, setLinkUrl] = useState('');
@@ -194,16 +199,31 @@ export function RichTextEditor({
     }
   }, [editor, initialHtml]);
 
-  const handleSave = useCallback(() => {
-    if (!editor) return;
+  const handleSave = useCallback(async () => {
+    if (!editor || saving) return;
     const html = editor.getHTML();
-    const ok = onSave?.(html);
-    if (ok !== false) {
-      setDirty(false);
-      setSavedFeedback(true);
-      setTimeout(() => setSavedFeedback(false), 2600);
+    setSaving(true);
+    setSaveError('');
+    setSaveMessage('');
+    try {
+      const res = await onSave?.(html);
+      const ok = typeof res === 'object' && res !== null ? res.ok : res !== false;
+      if (ok) {
+        setDirty(false);
+        setSavedFeedback(true);
+        if (res?.mode === 'github') {
+          setSaveMessage('Publicado en GitHub (~40 s en actualizar la web)');
+        } else {
+          setSaveMessage('Guardado solo en este navegador');
+        }
+        setTimeout(() => setSavedFeedback(false), 4500);
+      } else if (res?.error) {
+        setSaveError(res.error);
+      }
+    } finally {
+      setSaving(false);
     }
-  }, [editor, onSave]);
+  }, [editor, onSave, saving]);
 
   // Atajo Ctrl+S / Cmd+S para guardar y Escape para salir de pantalla completa
   useEffect(() => {
@@ -526,15 +546,37 @@ export function RichTextEditor({
                   ? 'studio-status-pill--dirty'
                   : ''
             }`}
+            title={saveError || saveMessage || undefined}
           >
-            {savedFeedback
-              ? 'Guardado'
-              : dirty
-                ? 'Sin guardar'
-                : hasOverride
-                  ? 'Editado localmente'
-                  : 'Original'}
+            {saving
+              ? dmConnected
+                ? 'Subiendo a GitHub…'
+                : 'Guardando…'
+              : saveError
+                ? 'Error GitHub (guardado local)'
+                : savedFeedback
+                  ? dmConnected
+                    ? 'Publicado en GitHub'
+                    : 'Guardado (local)'
+                  : dirty
+                    ? 'Sin guardar'
+                    : hasOverride
+                      ? dmConnected
+                        ? 'Editado (GitHub)'
+                        : 'Editado localmente'
+                      : 'Original'}
           </span>
+
+          {!dmConnected && onOpenDmModal && (
+            <button
+              type="button"
+              className="codex-button codex-button--sm codex-button--ghost"
+              onClick={onOpenDmModal}
+              title="Conectar token de GitHub para que Guardar publique directamente en la web"
+            >
+              <span>Activar Modo DM</span>
+            </button>
+          )}
 
           <button type="button" className="codex-button codex-button--sm" onClick={onExport}>
             <Download size={14} />
@@ -546,6 +588,7 @@ export function RichTextEditor({
               type="button"
               className="codex-button codex-button--sm codex-button--ghost"
               onClick={onReset}
+              disabled={saving}
             >
               <RotateCcw size={14} />
               <span>Restaurar</span>
@@ -556,12 +599,26 @@ export function RichTextEditor({
             type="button"
             className="codex-button codex-button--sm codex-button--primary"
             onClick={handleSave}
+            disabled={saving}
           >
             <Save size={14} />
-            <span>Guardar</span>
+            <span>{saving ? 'Guardando…' : dmConnected ? 'Guardar en GitHub' : 'Guardar'}</span>
           </button>
         </div>
       </div>
+
+      {(saveError || (savedFeedback && saveMessage)) && (
+        <div
+          className="studio-subbar"
+          style={{
+            justifyContent: 'space-between',
+            color: saveError ? '#ffb8b8' : '#b7f5d8',
+            fontSize: '0.82rem',
+          }}
+        >
+          <span>{saveError || saveMessage}</span>
+        </div>
+      )}
 
       {/* Sub-barra: Color de texto */}
       {activeDrawer === 'color' && (
