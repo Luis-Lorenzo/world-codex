@@ -26,6 +26,7 @@ import { EconomyView } from '../components/EconomyView';
 import { TimelineView } from '../components/TimelineView';
 import { ClassDetailView } from '../components/ClassDetailView';
 import { LoreRichHtml } from '../components/LoreRichText';
+import { EstelaresBackdrop } from '../components/EstelaresBackdrop';
 
 export function EntryPage() {
   const { categorySlug, entrySlug, subSlug } = useParams();
@@ -222,14 +223,18 @@ export function EntryPage() {
       : [{ label: entry.title }]),
   ];
 
+  const isEstelares = category.slug === 'razas' && parentEntry.slug === 'estelares';
+
   return (
-    <div
-      className="container page-transition"
-      style={{
-        '--cat-color': entry.color || parentEntry.color || category.color,
-        '--cat-glow': entry.glow || parentEntry.glow || category.glow,
-      }}
-    >
+    <>
+      {isEstelares && <EstelaresBackdrop />}
+      <div
+        className={`container page-transition ${isEstelares ? 'entry-page--estelares' : ''}`}
+        style={{
+          '--cat-color': entry.color || parentEntry.color || category.color,
+          '--cat-glow': entry.glow || parentEntry.glow || category.glow,
+        }}
+      >
       <Breadcrumbs items={breadcrumbItems} />
 
       <Banner
@@ -239,7 +244,7 @@ export function EntryPage() {
         icon={category.icon}
         tag={
           subentry
-            ? `${parentEntry.title} · Subespecie`
+            ? `${parentEntry.title} · ${parentEntry.subentriesTag || 'Subespecie'}`
             : entry.badge || (entry.group ? `${entry.group} · Subraza` : category.title)
         }
         variant="hero"
@@ -349,7 +354,9 @@ export function EntryPage() {
                 <span className="codex-divider-gem" />
               </div>
               <div className="section-header-bar section-header-bar--centered">
-                <h2 className="section-heading category-subgroup-title">Subrazas</h2>
+                <h2 className="section-heading category-subgroup-title">
+                  {parentEntry.subraceBannersTitle || 'Subrazas'}
+                </h2>
               </div>
               <div className="subrace-banners-grid">
                 {parentEntry.subraceBanners.map((sub) => (
@@ -364,11 +371,13 @@ export function EntryPage() {
                   >
                     <div className="subrace-banner-inner">
                       <div className="subrace-banner-sky" aria-hidden="true" />
-                      <div
-                        className="subrace-banner-bg"
-                        style={{ backgroundImage: `url(${sub.banner})` }}
-                        aria-hidden="true"
-                      />
+                      {sub.banner && (
+                        <div
+                          className="subrace-banner-bg"
+                          style={{ backgroundImage: `url(${sub.banner})` }}
+                          aria-hidden="true"
+                        />
+                      )}
                       <div className="subrace-banner-tint" aria-hidden="true" />
                       <div className="subrace-banner-vignette" aria-hidden="true" />
                       <div className="bookmark-sheen" aria-hidden="true" />
@@ -417,26 +426,43 @@ export function EntryPage() {
             </section>
           )}
 
-          {/* Banners verticales clickables de subespecies (p. ej. Semi-Bestias) */}
+          {/* Banners verticales clickables de subespecies / elementos (p. ej. Semi-Bestias, Aspectos) */}
           {!subentry && parentEntry.subentries && parentEntry.subentries.length > 0 && (
-            <section className="subclasses-section" aria-label="Subespecies">
+            <section
+              className="subclasses-section"
+              aria-label={parentEntry.subentriesTitle || 'Subespecies'}
+            >
               <div className="codex-divider" aria-hidden="true">
                 <span className="codex-divider-gem" />
               </div>
               <div className="section-header-bar section-header-bar--centered">
-                <h2 className="section-heading category-subgroup-title">Subespecies</h2>
+                <h2 className="section-heading category-subgroup-title">
+                  {parentEntry.subentriesTitle || 'Subespecies'}
+                </h2>
               </div>
-              <div className="bookmarks-grid bookmarks-grid--subentries-row">
+              <div
+                className={`bookmarks-grid ${
+                  parentEntry.subentriesLayout === 'compact-vertical'
+                    ? 'bookmarks-grid--elements-compact'
+                    : 'bookmarks-grid--subentries-row'
+                }`}
+              >
                 {parentEntry.subentries.map((sub) => (
                   <BookmarkBanner
                     key={sub.slug}
                     variant="entry"
                     to={`/categoria/${category.slug}/${parentEntry.slug}/${sub.slug}`}
                     title={sub.title}
+                    badge={sub.badge}
                     image={sub.banner}
                     color={sub.color}
                     glow={sub.glow}
                     tint={sub.tint}
+                    className={
+                      parentEntry.subentriesLayout === 'compact-vertical'
+                        ? `bookmark-banner--el-${sub.slug}`
+                        : ''
+                    }
                   />
                 ))}
               </div>
@@ -482,6 +508,7 @@ export function EntryPage() {
           )}
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

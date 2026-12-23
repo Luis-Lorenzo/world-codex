@@ -1,0 +1,291 @@
+/* =========================================================
+   FONDO EDITORIAL DUAL — FICHA DE ESTELARES
+   Izquierda: Sol dorado luminoso con fuego vivo y brasas
+   Derecha:   Noche cósmica profunda con nebulosa y estrellas
+   ========================================================= */
+
+.entry-page--estelares {
+  position: relative;
+  z-index: 1;
+}
+
+.estelares-cosmos-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #060812;
+}
+
+/* Base dual con transición atmosférica de eclipse en el centro */
+.estelares-bg-base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    #f6d47a 0%,
+    #eeb347 16%,
+    #d67d22 31%,
+    #8c3818 43%,
+    #2b1629 51%,
+    #0e1228 60%,
+    #070b1b 78%,
+    #03050d 100%
+  );
+}
+
+/* Corona solar radiante en la mitad izquierda */
+.estelares-solar-corona {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 46% 62% at 14% 24%,
+      rgba(255, 249, 206, 0.88) 0%,
+      rgba(255, 214, 102, 0.56) 34%,
+      rgba(235, 132, 28, 0.24) 64%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 42% 55% at 24% 84%,
+      rgba(255, 178, 56, 0.62) 0%,
+      rgba(224, 92, 22, 0.34) 46%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 34% 72% at 4% 58%,
+      rgba(255, 236, 160, 0.65) 0%,
+      rgba(244, 152, 34, 0.25) 55%,
+      transparent 80%
+    );
+  animation: estSolarBreath 9s ease-in-out infinite alternate;
+}
+
+/* Capas de lenguas de fuego solar suaves y orgánicas */
+.estelares-solar-flames {
+  position: absolute;
+  top: -12%;
+  bottom: -18%;
+  left: -8%;
+  width: 60%;
+  mix-blend-mode: screen;
+  filter: blur(26px);
+  opacity: 0.72;
+}
+
+.estelares-solar-flames--a {
+  background:
+    radial-gradient(ellipse 26% 42% at 18% 92%, rgba(255, 230, 128, 0.9), rgba(255, 124, 24, 0.45) 50%, transparent 76%),
+    radial-gradient(ellipse 22% 48% at 38% 82%, rgba(255, 188, 66, 0.8), rgba(232, 82, 18, 0.38) 54%, transparent 78%),
+    radial-gradient(ellipse 30% 38% at 58% 94%, rgba(255, 146, 36, 0.7), rgba(196, 52, 16, 0.3) 52%, transparent 76%),
+    radial-gradient(ellipse 24% 36% at 28% 46%, rgba(255, 244, 184, 0.55), transparent 72%);
+  animation: estFlameDriftA 11s ease-in-out infinite alternate;
+}
+
+.estelares-solar-flames--b {
+  opacity: 0.55;
+  filter: blur(36px);
+  background:
+    radial-gradient(ellipse 34% 50% at 12% 70%, rgba(255, 244, 178, 0.78), rgba(255, 152, 32, 0.35) 55%, transparent 80%),
+    radial-gradient(ellipse 28% 46% at 48% 62%, rgba(255, 168, 48, 0.65), rgba(214, 68, 18, 0.25) 56%, transparent 78%),
+    radial-gradient(ellipse 26% 40% at 68% 76%, rgba(238, 102, 24, 0.55), transparent 74%);
+  animation: estFlameDriftB 14s ease-in-out infinite alternate;
+}
+
+/* Brasas doradas ascendentes en la mitad izquierda */
+.estelares-embers {
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  overflow: hidden;
+}
+
+.estelares-ember {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0%, #ffd05b 45%, rgba(255, 118, 22, 0) 100%);
+  box-shadow: 0 0 10px rgba(255, 206, 92, 0.9), 0 0 20px rgba(255, 126, 26, 0.55);
+  opacity: 0;
+  animation: estEmberRise 11s linear infinite;
+}
+
+/* Costura luminosa de eclipse entre el día ardiente y la noche */
+.estelares-eclipse-seam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    transparent 42%,
+    rgba(255, 178, 86, 0.14) 47.5%,
+    rgba(196, 118, 255, 0.12) 51.5%,
+    transparent 57%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Nebulosas nocturnas en la mitad derecha */
+.estelares-night-nebula {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 42% 48% at 78% 22%,
+      rgba(86, 108, 212, 0.26) 0%,
+      rgba(56, 48, 138, 0.14) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 44% 52% at 88% 74%,
+      rgba(104, 72, 184, 0.24) 0%,
+      rgba(32, 48, 112, 0.14) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 34% 40% at 62% 52%,
+      rgba(68, 92, 168, 0.16) 0%,
+      transparent 72%
+    );
+}
+
+/* Sutil resplandor lunar plateado arriba a la derecha */
+.estelares-lunar-glow {
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(226, 236, 255, 0.22) 0%,
+    rgba(154, 178, 240, 0.11) 36%,
+    transparent 70%
+  );
+  filter: blur(10px);
+}
+
+/* Campo estelar SVG en la mitad derecha */
+.estelares-starfield-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.est-star--a {
+  animation: estTwinkle 4.4s ease-in-out infinite alternate;
+}
+
+.est-star--b {
+  animation: estTwinkle 6.2s ease-in-out -2.1s infinite alternate;
+}
+
+.est-star--c {
+  animation: estTwinkle 5.3s ease-in-out -3.7s infinite alternate;
+}
+
+/* Viñeta sutil superior e inferior para enmarcar todo con acabado cinematográfico */
+.estelares-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 14, 0.42) 0%, transparent 18%, transparent 82%, rgba(3, 5, 12, 0.56) 100%);
+}
+
+/* Asegurar legibilidad de breadcrumbs y barra superior sobre la mitad solar clara */
+.entry-page--estelares .breadcrumbs {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(255, 224, 152, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.entry-page--estelares .entry-toolbar {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(6, 10, 20, 0.74);
+  border: 1px solid rgba(255, 224, 152, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.entry-page--estelares .section-header-bar--centered .category-subgroup-title {
+  padding: 6px 22px;
+  border-radius: 4px;
+  background: rgba(6, 10, 20, 0.68);
+  border: 1px solid rgba(255, 224, 152, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes estSolarBreath {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes estFlameDriftA {
+  0% {
+    transform: translate3d(0, 2%, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scaleY(1.06);
+  }
+  100% {
+    transform: translate3d(-1.5%, -6%, 0) scaleY(1.02);
+  }
+}
+
+@keyframes estFlameDriftB {
+  0% {
+    transform: translate3d(-1%, 3%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(2.5%, -5%, 0) scale(1.07);
+  }
+}
+
+@keyframes estEmberRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.92;
+  }
+  65% {
+    transform: translate3d(18px, -62vh, 0) scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-10px, -104vh, 0) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes estTwinkle {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estelares-solar-corona,
+  .estelares-solar-flames,
+  .estelares-ember,
+  .est-star--a,
+  .est-star--b,
+  .est-star--c {
+    animation: none;
+  }
+}

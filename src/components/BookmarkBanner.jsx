@@ -23,6 +23,7 @@ export function BookmarkBanner({
   bgShiftX,
   hoverItems,
   variant = 'home',
+  className = '',
 }) {
   const target = to || `/categoria/${category?.slug}`;
   const finalTitle = title || category?.title;
@@ -43,7 +44,7 @@ export function BookmarkBanner({
       to={target}
       className={`bookmark-banner ${variant === 'entry' ? 'bookmark-banner--entry' : ''} ${
         hoverItems && hoverItems.length > 0 ? 'bookmark-banner--has-hover-list' : ''
-      }`}
+      } ${className}`}
       style={style}
       aria-label={`Abrir ${finalTitle}`}
     >

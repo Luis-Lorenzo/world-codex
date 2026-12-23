@@ -787,6 +787,8 @@ a.codex-banner:hover .codex-banner-indicator {
 
 /* ---------- PIE DE PÁGINA ---------- */
 .site-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid var(--border-color);
   background: rgba(7, 20, 38, 0.92);
   padding: 28px 0;
