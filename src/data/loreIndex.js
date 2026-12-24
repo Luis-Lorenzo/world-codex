@@ -34,7 +34,13 @@ const MUNDO_ALIASES = {
   'historia-y-cronologia': ['masacre de oasis', 'geneg'],
   northlands: ['northlands'],
   'reinos-de-skylands': ['reinos de skylands', 'skylands'],
-  'imperio-sma': ['imperio sma', 'sma–corp–empire', 'sma-corp-empire', 'sma – corp – empire'],
+  'imperio-sma': [
+    'imperio sma',
+    'continente sma',
+    'sma–corp–empire',
+    'sma-corp-empire',
+    'sma – corp – empire',
+  ],
   primordia: ['primordia', 'midlands'],
   'ciudades-unidas-de-conectia-cuc': [
     'ciudades unidas de conectia (cuc)',
@@ -47,6 +53,7 @@ const MUNDO_ALIASES = {
     'unión confederada de maresmia',
     'union confederada de maresmia',
     'maresmia',
+    'sealands',
   ],
   westlands: ['westlands'],
   eastlands: ['eastlands'],
