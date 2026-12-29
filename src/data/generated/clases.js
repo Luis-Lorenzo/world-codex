@@ -23,10 +23,10 @@ export const clasesEntries = [
         "html": "<p>A diferencia de los guerreros los paladines pueden estar alineados a la luz y a la oscuridad, o a cualquiera de los 4 elementos básicos.</p>\n<p><strong class=\"term-lead\">Exaltar Auras:</strong> Pueden imbuirse en auras que les otorgan características elementales, también pueden prestarlas.</p>"
       },
       {
-        "name": "Magus",
+        "name": "Bárbaro",
         "color": "#C9923E",
         "glow": "#F7D27F",
-        "html": "<p>Estilo híbrido, los magus poseen la capacidad de usar la escuela arcana, en vez la suya (esto mediante un ritual de cuerpo vacío)</p>\n<p><strong>Vampirismo</strong><strong> de maná</strong><strong>:</strong> Los magus poseen más maná que un guerrero normal. Pero no llegan a ser clases mágicas por lo que dependen de infligir daño para reponer su maná en combate para reducir sus costes.</p>\n<p><strong>Canalizadores</strong><strong> de batalla</strong><strong>:</strong> Los magus no pueden usar magia si emplean las dos manos en combate ya sea con armas o escudos, tienen que usar una de sus manos para castear hechizos.</p>"
+        "html": ""
       }
     ],
     "color": "#C4455A",
@@ -122,10 +122,10 @@ export const clasesEntries = [
         "html": "<p>Los arcanistas más puros, los cuales a temprana edad hacen un rito de ruptura de devoción para convertirse en cuerpos vacíos. Debido a esto pueden escoger dos disciplinas superiores no relacionadas. Su pensamiento es más impulsivo y libre. Su moral, actos y comportamiento nunca estarán atados al eje elemental.</p>"
       },
       {
-        "name": "Iluminados",
+        "name": "Magus",
         "color": "#C9923E",
         "glow": "#F7D27F",
-        "html": "<p>Los iluminados son magos que en su estudio de la realidad sufrieron una experiencia paranormal, algunos la categorizarían de divina. Al acceder al eje Superior su devoción de nacimiento cambió a cualquiera del eje Elemental. Si bien esto les permite combinar las magias su exploración de los ejes superiores se ve reducida a escoger uno.</p>"
+        "html": "<p>Estilo híbrido, los magus poseen la capacidad de usar la escuela arcana, en vez la suya (esto mediante un ritual de cuerpo vacío)</p>\n<p><strong>Vampirismo</strong><strong> de maná</strong><strong>:</strong> Los magus poseen <u style=\"text-decoration: underline wavy #ff4d4f; text-decoration-thickness: 2px; text-underline-offset: 3px; color: #ff8a8a;\">más maná que un guerrero normal</u>. Pero no llegan a ser clases mágicas por lo que dependen de infligir daño para reponer su maná en combate para reducir sus costes.</p>\n<p><strong>Canalizadores</strong><strong> de batalla</strong><strong>:</strong> Los magus no pueden usar magia si emplean las dos manos en combate ya sea con armas o escudos, tienen que usar una de sus manos para castear hechizos.</p>"
       }
     ],
     "color": "#3189C8",

@@ -302,7 +302,12 @@ export function EntryPage() {
       ) : entry.customView === 'timeline' ? (
         <TimelineView />
       ) : category.slug === 'clases' && !subentry ? (
-        <ClassDetailView entry={entry} contentHtml={contentHtml} />
+        <ClassDetailView
+          entry={entry}
+          contentHtml={contentHtml}
+          dmConnected={dmConnected}
+          onOpenDmModal={openDmModal}
+        />
       ) : (
         <>
           {useSplitLayout ? (

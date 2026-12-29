@@ -22,12 +22,12 @@ const RUNES = {
       <polygon points="16,11 19,14 16,17 13,14" strokeWidth="1.2" fill="currentColor" fillOpacity="0.28" />
     </>
   ),
-  magus: (
+  barbaro: (
     <>
-      <polygon points="16,3 28,24 4,24" strokeWidth="1.5" opacity="0.65" />
-      <line x1="16" y1="6" x2="16" y2="28" strokeWidth="2" />
-      <line x1="10" y1="20" x2="22" y2="20" strokeWidth="1.6" />
-      <polygon points="16,10 21,16 16,22 11,16" strokeWidth="1.3" fill="currentColor" fillOpacity="0.2" />
+      <line x1="16" y1="3" x2="16" y2="29" strokeWidth="2" />
+      <polygon points="16,9 26,4 28,12 24,18 16,15" strokeWidth="1.5" fill="currentColor" fillOpacity="0.18" />
+      <polygon points="16,9 6,4 4,12 8,18 16,15" strokeWidth="1.5" fill="currentColor" fillOpacity="0.18" />
+      <line x1="13" y1="24" x2="19" y2="24" strokeWidth="1.6" />
     </>
   ),
 
@@ -94,10 +94,12 @@ const RUNES = {
       <line x1="16" y1="24" x2="16" y2="29" strokeWidth="1.6" />
     </>
   ),
-  iluminados: (
+  magus: (
     <>
-      <polygon points="16,2 19.5,11 29,12 21,18 24,28 16,22.5 8,28 11,18 3,12 12.5,11" strokeWidth="1.5" fill="currentColor" fillOpacity="0.16" />
-      <polygon points="16,11 19.5,16 16,21 12.5,16" strokeWidth="1.3" fill="currentColor" fillOpacity="0.3" />
+      <polygon points="16,3 28,24 4,24" strokeWidth="1.5" opacity="0.65" />
+      <line x1="16" y1="6" x2="16" y2="28" strokeWidth="2" />
+      <line x1="10" y1="20" x2="22" y2="20" strokeWidth="1.6" />
+      <polygon points="16,10 21,16 16,22 11,16" strokeWidth="1.3" fill="currentColor" fillOpacity="0.2" />
     </>
   ),
 

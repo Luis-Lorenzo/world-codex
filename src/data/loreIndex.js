@@ -104,7 +104,7 @@ const CLASE_ALIASES = {
 const SUBCLASE_PLURALS = {
   Guerrero: ['guerreros', 'guerrero'],
   Paladín: ['paladines', 'paladín', 'paladin'],
-  Magus: ['magus'],
+  Bárbaro: ['bárbaros', 'barbaros', 'bárbaro', 'barbaro'],
   Asesino: ['asesinos', 'asesino'],
   Bandido: ['bandidos', 'bandido'],
   Explorador: ['exploradores', 'explorador'],
@@ -113,7 +113,7 @@ const SUBCLASE_PLURALS = {
   Mixer: ['mixers', 'mixer'],
   Sabio: ['sabios', 'sabio'],
   'Magos Superiores': ['magos superiores', 'mago superior'],
-  Iluminados: ['iluminados', 'iluminado'],
+  Magus: ['magus'],
   'Asceta Vacío': ['ascetas vacíos', 'asceta vacío', 'asceta vacio'],
   Kineasta: ['kineastas', 'kineasta'],
   Kensei: ['kenseis', 'kensei'],

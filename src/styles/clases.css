@@ -790,6 +790,57 @@
   gap: 0.95rem;
 }
 
+.class-path-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.class-path-edit-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--sub-glow, #7cc8ff) 42%, transparent);
+  background: rgba(8, 14, 26, 0.72);
+  color: var(--sub-glow, #7cc8ff);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.class-path-edit-btn:hover,
+.class-path-edit-btn--active {
+  background: color-mix(in srgb, var(--sub-color, #3b9ad9) 30%, rgba(8, 14, 26, 0.92));
+  border-color: var(--sub-glow, #7cc8ff);
+  transform: translateY(-1px);
+}
+
+.class-subclass-editor-panel {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.2rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--sub-glow, #7cc8ff) 45%, rgba(255, 255, 255, 0.1));
+  background: rgba(7, 12, 24, 0.92);
+  box-shadow: 0 20px 44px rgba(2, 5, 14, 0.72);
+}
+
+.class-subclass-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.class-subclass-editor-title {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: #f4ead6;
+}
+
 .class-path-medallion {
   width: 54px;
   height: 54px;
