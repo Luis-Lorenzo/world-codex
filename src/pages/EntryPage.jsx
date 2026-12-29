@@ -50,6 +50,12 @@ export function EntryPage() {
   }, []);
 
   useEffect(() => {
+    if (!dmConnected && isEditing) {
+      setIsEditing(false);
+    }
+  }, [dmConnected, isEditing]);
+
+  useEffect(() => {
     if (!entry) return undefined;
     let cancelled = false;
 
@@ -267,27 +273,29 @@ export function EntryPage() {
           <span>{backLabel}</span>
         </Link>
 
-        <div className="entry-mode-switch">
-          <button
-            type="button"
-            className={`codex-button codex-button--sm ${!isEditing ? 'codex-button--primary' : ''}`}
-            onClick={() => setIsEditing(false)}
-          >
-            <Eye size={15} aria-hidden="true" />
-            <span>Lectura</span>
-          </button>
-          <button
-            type="button"
-            className={`codex-button codex-button--sm ${isEditing ? 'codex-button--primary' : ''}`}
-            onClick={() => setIsEditing(true)}
-          >
-            <Pencil size={15} aria-hidden="true" />
-            <span>Editar</span>
-          </button>
-        </div>
+        {dmConnected && (
+          <div className="entry-mode-switch">
+            <button
+              type="button"
+              className={`codex-button codex-button--sm ${!isEditing ? 'codex-button--primary' : ''}`}
+              onClick={() => setIsEditing(false)}
+            >
+              <Eye size={15} aria-hidden="true" />
+              <span>Lectura</span>
+            </button>
+            <button
+              type="button"
+              className={`codex-button codex-button--sm ${isEditing ? 'codex-button--primary' : ''}`}
+              onClick={() => setIsEditing(true)}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              <span>Editar</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {isEditing ? (
+      {dmConnected && isEditing ? (
         <RichTextEditor
           initialHtml={contentHtml}
           onSave={handleSave}
@@ -321,7 +329,11 @@ export function EntryPage() {
                   />
                 ) : (
                   <div className="pending-placeholder">
-                    <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>
+                    <span>
+                    {dmConnected
+                      ? 'Esta entrada está vacía. Pulsa «Editar» para añadir contenido.'
+                      : 'Esta entrada aún está en preparación.'}
+                  </span>
                   </div>
                 )}
               </div>
@@ -346,7 +358,11 @@ export function EntryPage() {
                 />
               ) : (
                 <div className="pending-placeholder">
-                  <span>Esta entrada está vacía. Pulsa «Editar» para añadir contenido.</span>
+                  <span>
+                    {dmConnected
+                      ? 'Esta entrada está vacía. Pulsa «Editar» para añadir contenido.'
+                      : 'Esta entrada aún está en preparación.'}
+                  </span>
                 </div>
               )}
             </article>

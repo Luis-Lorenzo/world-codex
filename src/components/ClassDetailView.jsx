@@ -216,7 +216,11 @@ export function ClassDetailView({
               />
             ) : (
               <div className="pending-placeholder">
-                <span>Esta clase está vacía. Pulsa «Editar» para añadir contenido.</span>
+                <span>
+                  {dmConnected
+                    ? 'Esta clase está vacía. Pulsa «Editar» para añadir contenido.'
+                    : 'Esta clase aún está en preparación.'}
+                </span>
               </div>
             )}
           </div>
